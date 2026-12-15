@@ -1,0 +1,7 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+/.well-known/trustglyph.json
+  Access-Control-Allow-Origin: *
+  Content-Type: application/json

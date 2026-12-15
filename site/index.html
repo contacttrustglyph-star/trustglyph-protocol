@@ -1,46 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TrustGlyph — Verifiable Trust & AI Provenance Protocol</title>
-  <meta name="description" content="Free scanner for AI crawler rules and EU AI Act Article 50 readiness. Open MIT protocol anchored in DNS.">
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 2rem 1rem; background: #0B1F3A; color: #fff; text-align: center; }
-    h1 { color: #00D4AA; font-size: 2rem; }
-    p { max-width: 560px; margin: 0 auto 1.5rem; line-height: 1.5; color: #dbe7f5; }
-    .box { max-width: 520px; margin: 2rem auto; background: #122B4F; padding: 1.5rem; border-radius: 12px; }
-    input { width: 100%; padding: .8rem; border-radius: 8px; border: 1px solid #2b4a75; background: #0B1F3A; color: #fff; font-size: 1rem; box-sizing: border-box; margin-bottom: 1rem; }
-    button { width: 100%; padding: .9rem; border-radius: 8px; border: none; background: #00D4AA; color: #0B1F3A; font-weight: bold; font-size: 1rem; }
-    pre { text-align: left; background: #081529; padding: 1rem; border-radius: 8px; overflow-x: auto; color: #a8ffea; font-size: .85rem; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>TrustGlyph — AI Provenance & EU AI Act Article 50 Scanner</title>
+<meta name="description" content="Free domain scanner for AI crawler rules (GPTBot, ClaudeBot, PerplexityBot), provenance manifests and EU AI Act Article 50 compliance.">
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <h1>TrustGlyph</h1>
-  <p>Free scanner for AI crawler rules, provenance manifests and EU AI Act Article 50 readiness.</p>
-  <div class="box">
-    <input type="url" id="domain" placeholder="example.com" />
-    <button onclick="scan()">Scan Domain</button>
-    <pre id="out"></pre>
-  </div>
-  <script>
-    async function scan() {
-      const domain = document.getElementById('domain').value.trim();
-      const out = document.getElementById('out');
-      if (!domain) return;
-      out.textContent = 'Scanning...';
-      try {
-        const res = await fetch('/api/scan', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ domain })
-        });
-        const data = await res.json();
-        out.textContent = JSON.stringify(data, null, 2);
-      } catch (e) {
-        out.textContent = 'Error: ' + e.message;
-      }
-    }
-  </script>
+<header><div class="wrap nav"><strong class="brand">TrustGlyph</strong><nav><a href="/compliance/eu-ai-act-article-50">Article 50</a><a href="/ai-bots/gptbot">AI Bots</a><a href="#pricing">Pricing</a></nav></div></header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Verifiable Trust for the AI Web</h1>
+    <p>Scan any domain for AI crawler rules, provenance manifest and Article 50 readiness — free.</p>
+    <div class="card scan-box">
+      <input type="url" id="domain" placeholder="example.com">
+      <button onclick="scanDomain()">Scan Domain Free</button>
+      <div id="result"></div>
+    </div>
+  </section>
+  <section id="tools" class="card">
+    <h2>Free Generators</h2>
+    <h3>1. robots.txt AI Generator</h3>
+    <div id="botChecks" class="checks"></div>
+    <button onclick="generateRobots()">Generate robots.txt</button>
+    <pre id="robotsOut"></pre>
+    <h3>2. TrustGlyph Manifest Generator</h3>
+    <input id="mDomain" placeholder="yourdomain.com">
+    <label><input type="checkbox" id="mTrain"> Allow AI training</label>
+    <label><input type="checkbox" id="mInfer" checked> Allow AI inference</label>
+    <label><input type="checkbox" id="mArt50" checked> Article 50 disclosure</label>
+    <button onclick="generateManifest()">Generate trustglyph.json</button>
+    <pre id="manifestOut"></pre>
+  </section>
+  <section id="pricing" class="card">
+    <h2>Pricing</h2>
+    <div class="plans">
+      <div class="plan"><h3>T1 — Free</h3><p>Self-declared manifest &amp; scanner.</p></div>
+      <div class="plan"><h3>Pro — 79 €/mo</h3><p>Verified T2 badge, monitoring, alerts.</p></div>
+      <div class="plan"><h3>Business — 199 €/mo</h3><p>Article 50 compliance reports, API.</p></div>
+      <div class="plan"><h3>Enterprise — 499 €/mo</h3><p>Org verification (T3) &amp; SLA.</p></div>
+    </div>
+    <input id="leadEmail" type="email" placeholder="you@company.com">
+    <select id="leadPlan">
+      <option value="pro">Pro — 79 €/mo</option>
+      <option value="business">Business — 199 €/mo</option>
+      <option value="enterprise">Enterprise — 499 €/mo</option>
+    </select>
+    <button onclick="joinWaitlist()">Request Access</button>
+    <p id="leadMsg"></p>
+  </section>
+</main>
+<footer class="wrap"><p>TrustGlyph Protocol v0.1 (MIT) · <a href="/sitemap.xml">Sitemap</a></p></footer>
+<script src="/app.js"></script>
 </body>
 </html>

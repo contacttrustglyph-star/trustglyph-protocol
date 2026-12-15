@@ -1,0 +1,8 @@
+{
+  "protocol": "TrustGlyph",
+  "version": "0.1",
+  "domain": "trustglyph-scan.pages.dev",
+  "tier": "T1",
+  "ai_policy": { "training_allowed": true, "inference_allowed": true, "article50_disclosure": true },
+  "content_provenance": { "human_authored": false, "ai_generated": false, "ai_assisted": true }
+}
