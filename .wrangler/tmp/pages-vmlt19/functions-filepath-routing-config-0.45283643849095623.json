@@ -1,0 +1,77 @@
+{
+  "routes": [
+    {
+      "routePath": "/api/lead",
+      "mountPath": "/api",
+      "method": "POST",
+      "module": [
+        "api/lead.js:onRequestPost"
+      ]
+    },
+    {
+      "routePath": "/api/scan",
+      "mountPath": "/api",
+      "method": "GET",
+      "module": [
+        "api/scan.js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/api/scan",
+      "mountPath": "/api",
+      "method": "POST",
+      "module": [
+        "api/scan.js:onRequestPost"
+      ]
+    },
+    {
+      "routePath": "/compliance/eu-ai-act-article-50",
+      "mountPath": "/compliance",
+      "method": "GET",
+      "module": [
+        "compliance/eu-ai-act-article-50.js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/ai-bots/:bot",
+      "mountPath": "/ai-bots",
+      "method": "GET",
+      "module": [
+        "ai-bots/[bot].js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/scan/:domain",
+      "mountPath": "/scan",
+      "method": "GET",
+      "module": [
+        "scan/[domain].js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/badge.svg",
+      "mountPath": "/",
+      "method": "GET",
+      "module": [
+        "badge.svg.js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/sitemap.xml",
+      "mountPath": "/",
+      "method": "GET",
+      "module": [
+        "sitemap.xml.js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/",
+      "mountPath": "/",
+      "method": "",
+      "middleware": [
+        "_middleware.js:onRequest"
+      ]
+    }
+  ],
+  "baseURL": "/"
+}

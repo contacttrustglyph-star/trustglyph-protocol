@@ -1,0 +1,14 @@
+name: TrustGlyph Auto Monitor
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger cron endpoint
+        run: |
+          curl -sS -f "https://trustglyph-scan.pages.dev/api/cron?secret=${{ secrets.CRON_SECRET }}" || echo "cron call failed"
