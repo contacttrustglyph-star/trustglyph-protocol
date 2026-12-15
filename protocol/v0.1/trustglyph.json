@@ -1,0 +1,24 @@
+{
+  "protocol": "TrustGlyph",
+  "version": "0.1",
+  "description": "Machine-readable trust and AI provenance manifest. Anchored in DNS and verifiable via Ed25519.",
+  "issuer": "TrustGlyph",
+  "domain": "example.com",
+  "tier": "T1",
+  "ai_policy": {
+    "training_allowed": false,
+    "inference_allowed": true,
+    "article50_disclosure": true
+  },
+  "content_provenance": {
+    "human_authored": true,
+    "ai_generated": false,
+    "ai_assisted": false
+  },
+  "verification": {
+    "dns_txt_record": "trustglyph-verification=<ED25519_PUBLIC_KEY>",
+    "manifest_url": "https://example.com/.well-known/trustglyph.json",
+    "signature_algorithm": "Ed25519",
+    "http_signature_rfc": "RFC 9421"
+  }
+}

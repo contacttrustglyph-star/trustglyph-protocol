@@ -1,0 +1,8 @@
+name = "trustglyph-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "trustglyph-db"
+database_id = "REMPLACE_PAR_TON_DATABASE_ID"
