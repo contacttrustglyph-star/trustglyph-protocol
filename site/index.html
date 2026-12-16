@@ -1,57 +1,388 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>TrustGlyph — AI Provenance & EU AI Act Article 50 Scanner</title>
-<meta name="description" content="Free domain scanner for AI crawler rules (GPTBot, ClaudeBot, PerplexityBot), provenance manifests and EU AI Act Article 50 compliance.">
-<link rel="stylesheet" href="/styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050814" />
+  <title>TrustGlyph — Verifiable Trust for the AI Web &amp; EU AI Act Article 50</title>
+  <meta name="description" content="Open protocol and B2B scanner for AI provenance, machine-readable crawler policies, DNS anchoring, and EU AI Act Article 50 compliance. Scan any domain free in seconds." />
+  <link rel="canonical" href="https://trustglyph-scan.pages.dev/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="TrustGlyph" />
+  <meta property="og:title" content="TrustGlyph — Verifiable Trust for the AI Web" />
+  <meta property="og:description" content="Open protocol + SaaS scanner for AI provenance, crawler governance, and EU AI Act Article 50 readiness. Audit any domain free." />
+  <meta property="og:url" content="https://trustglyph-scan.pages.dev/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TrustGlyph — Verifiable Trust for the AI Web" />
+  <meta name="twitter:description" content="Publish trustglyph.json, anchor DNS, earn a cryptographic trust badge, and prepare for EU AI Act Article 50 (August 2026)." />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://trustglyph-scan.pages.dev/#org",
+        "name": "TrustGlyph",
+        "url": "https://trustglyph-scan.pages.dev/",
+        "logo": "https://trustglyph-scan.pages.dev/favicon.svg",
+        "description": "Open protocol and B2B verification platform for AI provenance and EU AI Act Article 50 compliance."
+      },
+      {
+        "@type": "Website",
+        "@id": "https://trustglyph-scan.pages.dev/#website",
+        "url": "https://trustglyph-scan.pages.dev/",
+        "name": "TrustGlyph",
+        "publisher": { "@id": "https://trustglyph-scan.pages.dev/#org" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "TrustGlyph Scanner",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Web",
+        "url": "https://trustglyph-scan.pages.dev/",
+        "offers": [
+          { "@type": "Offer", "name": "T1 Free", "price": "0", "priceCurrency": "EUR" },
+          { "@type": "Offer", "name": "Pro", "price": "79", "priceCurrency": "EUR" },
+          { "@type": "Offer", "name": "Business", "price": "199", "priceCurrency": "EUR" },
+          { "@type": "Offer", "name": "Enterprise", "price": "499", "priceCurrency": "EUR" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "What is the TrustGlyph Protocol?", "acceptedAnswer": { "@type": "Answer", "text": "TrustGlyph is an open, MIT-licensed specification that lets any domain publish a machine-readable AI provenance and crawler governance manifest at /.well-known/trustglyph.json, optionally anchored via DNS TXT records." } },
+          { "@type": "Question", "name": "How does EU AI Act Article 50 affect publishers in August 2026?", "acceptedAnswer": { "@type": "Answer", "text": "Starting August 2, 2026, EU AI Act Article 50 enforces transparency obligations requiring machine-readable provenance, disclosure of AI-generated content, and clear signals for synthetic media." } },
+          { "@type": "Question", "name": "How is the TrustGlyph Trust Score (0-100) calculated?", "acceptedAnswer": { "@type": "Answer", "text": "The scanner evaluates five weighted signals: manifest presence, DNS TXT verification, robots.txt AI crawler directives, HTTPS and security headers, and Article 50 transparency metadata." } },
+          { "@type": "Question", "name": "Do I need a backend to adopt TrustGlyph?", "acceptedAnswer": { "@type": "Answer", "text": "No. Upload a static JSON file to /.well-known/trustglyph.json and optionally add one DNS TXT record." } },
+          { "@type": "Question", "name": "What is the difference between T1, T2, and T3 tiers?", "acceptedAnswer": { "@type": "Answer", "text": "T1 is self-declared via manifest. T2 adds DNS ownership verification plus continuous monitoring. T3 includes signed manifests and enterprise compliance dossiers." } },
+          { "@type": "Question", "name": "Can TrustGlyph alert us if our AI bot rules or manifest break?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Paid plans automatically re-scan your domains and log drift alerts whenever your score drops or rules change." } }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
-<header><div class="wrap nav"><strong class="brand">TrustGlyph</strong><nav><a href="/compliance/eu-ai-act-article-50">Article 50</a><a href="/ai-bots/gptbot">AI Bots</a><a href="#pricing">Pricing</a></nav></div></header>
-<main class="wrap">
-  <section class="hero">
-    <h1>Verifiable Trust for the AI Web</h1>
-    <p>Scan any domain for AI crawler rules, provenance manifest and Article 50 readiness — free.</p>
-    <div class="card scan-box">
-      <input type="url" id="domain" placeholder="example.com">
-      <button onclick="scanDomain()">Scan Domain Free</button>
-      <div id="result"></div>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/" aria-label="TrustGlyph Home">
+        <img src="/favicon.svg" alt="" width="28" height="28" />
+        <span>TrustGlyph</span>
+        <span class="brand-badge">v0.1</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#tools">Free tools</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="/compliance/eu-ai-act-article-50">Article 50</a></li>
+        <li><a href="/ai-bots/gptbot">AI Bots</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="#scan" class="btn btn-primary btn-sm nav-cta-desktop">Scan Free</a>
+        <button class="burger-btn" id="burgerBtn" aria-label="Open menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
     </div>
-  </section>
-  <section id="tools" class="card">
-    <h2>Free Generators</h2>
-    <h3>1. robots.txt AI Generator</h3>
-    <div id="botChecks" class="checks"></div>
-    <button onclick="generateRobots()">Generate robots.txt</button>
-    <pre id="robotsOut"></pre>
-    <h3>2. TrustGlyph Manifest Generator</h3>
-    <input id="mDomain" placeholder="yourdomain.com">
-    <label><input type="checkbox" id="mTrain"> Allow AI training</label>
-    <label><input type="checkbox" id="mInfer" checked> Allow AI inference</label>
-    <label><input type="checkbox" id="mArt50" checked> Article 50 disclosure</label>
-    <button onclick="generateManifest()">Generate trustglyph.json</button>
-    <pre id="manifestOut"></pre>
-  </section>
-  <section id="pricing" class="card">
-    <h2>Pricing</h2>
-    <div class="plans">
-      <div class="plan"><h3>T1 — Free</h3><p>Self-declared manifest &amp; scanner.</p></div>
-      <div class="plan"><h3>Pro — 79 €/mo</h3><p>Verified T2 badge, monitoring, alerts.</p></div>
-      <div class="plan"><h3>Business — 199 €/mo</h3><p>Article 50 compliance reports, API.</p></div>
-      <div class="plan"><h3>Enterprise — 499 €/mo</h3><p>Org verification (T3) &amp; SLA.</p></div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <div class="mobile-menu-header">
+      <span class="brand"><img src="/favicon.svg" alt="" width="24" height="24" /> TrustGlyph</span>
+      <button class="burger-btn" id="closeMenuBtn" aria-label="Close menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
-    <input id="leadEmail" type="email" placeholder="you@company.com">
-    <select id="leadPlan">
-      <option value="pro">Pro — 79 €/mo</option>
-      <option value="business">Business — 199 €/mo</option>
-      <option value="enterprise">Enterprise — 499 €/mo</option>
-    </select>
-    <button onclick="joinWaitlist()">Request Access</button>
-    <p id="leadMsg"></p>
-  </section>
-</main>
-<footer class="wrap"><p>TrustGlyph Protocol v0.1 (MIT) · <a href="/sitemap.xml">Sitemap</a></p></footer>
-<script src="/app.js"></script>
+    <ul class="mobile-menu-links">
+      <li><a href="#how" data-close>How it works <span>→</span></a></li>
+      <li><a href="#tools" data-close>Free tools <span>→</span></a></li>
+      <li><a href="#pricing" data-close>Pricing <span>→</span></a></li>
+      <li><a href="/compliance/eu-ai-act-article-50">Article 50 guide <span>→</span></a></li>
+      <li><a href="/ai-bots/gptbot">AI Bots <span>→</span></a></li>
+    </ul>
+    <a href="#scan" class="btn btn-primary" data-close>Scan a domain free</a>
+  </div>
+
+  <main>
+    <section class="hero" id="scan">
+      <div class="hero-grid-bg"></div>
+      <div class="container hero-inner">
+        <span class="eyebrow"><span class="pulse-dot"></span> EU AI Act Article 50 · August 2026</span>
+        <h1><span class="hero-title-fill">Verifiable trust</span><br><span class="gradient-text">for the AI web.</span></h1>
+        <p class="lead">Scan any domain for AI crawler rules, provenance manifest, DNS anchoring and EU AI Act Article 50 readiness — free, instant.</p>
+
+        <div class="spotlight-card">
+          <form class="spotlight-form" id="scanForm" autocomplete="off">
+            <div class="spotlight-input-wrap">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9BA8BB" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              <label class="sr-only" for="domainInput">Domain to scan</label>
+              <input class="spotlight-input" id="domainInput" type="text" inputmode="url" placeholder="example.com" required />
+            </div>
+            <button class="btn btn-primary" type="submit" id="scanSubmit">Scan Domain Free</button>
+          </form>
+        </div>
+        <div class="quick-domains">
+          <button class="chip-btn" data-domain="openai.com">openai.com</button>
+          <button class="chip-btn" data-domain="anthropic.com">anthropic.com</button>
+          <button class="chip-btn" data-domain="github.com">github.com</button>
+          <button class="chip-btn" data-domain="cloudflare.com">cloudflare.com</button>
+        </div>
+        <div class="scan-error" id="scanError" role="alert"></div>
+        <div class="hero-indicators">
+          <span class="indicator-pill">manifest.json</span>
+          <span class="indicator-pill">DNS TXT anchor</span>
+          <span class="indicator-pill">GPTBot · ClaudeBot · PerplexityBot</span>
+          <span class="indicator-pill">Article 50 ready</span>
+        </div>
+        <p class="hero-subnote">Built for publishers, agencies, SaaS and compliance teams preparing for EU AI Act Article 50.</p>
+
+        <div class="glass-card scan-preview-box" id="scanPreview"></div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">How it works</span>
+          <h2>Three steps to verifiable trust.</h2>
+          <p class="lead">No backend, no build step. Publish a JSON file, anchor it in DNS, earn your badge.</p>
+        </div>
+        <div class="grid-3">
+          <div class="glass-card card-pad interactive reveal">
+            <div class="step-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+            <span class="step-num">Step 01</span>
+            <h3>Publish your manifest</h3>
+            <p class="lead" style="font-size:.95rem">Upload <code>/.well-known/trustglyph.json</code> declaring your AI policy, provenance and Article 50 disclosure.</p>
+          </div>
+          <div class="glass-card card-pad interactive reveal">
+            <div class="step-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div>
+            <span class="step-num">Step 02</span>
+            <h3>Anchor it in DNS</h3>
+            <p class="lead" style="font-size:.95rem">Add a TXT record <code>trustglyph-verification=…</code> (or <code>_trustglyph</code>) to cryptographically prove domain ownership.</p>
+          </div>
+          <div class="glass-card card-pad interactive reveal">
+            <div class="step-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <span class="step-num">Step 03</span>
+            <h3>Get verified &amp; monitored</h3>
+            <p class="lead" style="font-size:.95rem">Reach Tier T2, display the <em>Verified by TrustGlyph</em> badge, and receive continuous drift alerts.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tools" style="padding-top:1rem">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Free tools</span>
+          <h2>Generate. Preview. Copy.</h2>
+          <p class="lead">Everything you need to reach Tier T1/T2 in minutes — 100% free, no signup.</p>
+        </div>
+
+        <div class="bento-tools">
+          <div class="glass-card card-pad reveal">
+            <div class="tool-header">
+              <div>
+                <h3>robots.txt AI Generator</h3>
+                <p class="lead" style="font-size:.88rem">Block or allow major AI crawlers.</p>
+              </div>
+            </div>
+            <div class="preset-row">
+              <button class="chip-btn" data-preset="block-all">Block all AI</button>
+              <button class="chip-btn" data-preset="allow-all">Allow all</button>
+              <button class="chip-btn" data-preset="training-only">Block training, allow search</button>
+            </div>
+            <div class="bot-toggles" id="botToggles"></div>
+            <div class="code-shell">
+              <div class="code-bar"><span>robots.txt</span><button class="copy-btn" data-copy="robotsOut">Copy</button></div>
+              <pre class="code-pre" id="robotsOut"># Select bots above</pre>
+            </div>
+          </div>
+
+          <div class="glass-card card-pad reveal">
+            <div class="tool-header">
+              <div>
+                <h3>Manifest Generator</h3>
+                <p class="lead" style="font-size:.88rem">Create your <code>trustglyph.json</code>.</p>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:.75rem">
+              <label for="mDomain">Your domain</label>
+              <input id="mDomain" type="text" placeholder="yourdomain.com" />
+            </div>
+            <div class="bot-toggles" style="grid-template-columns:1fr">
+              <label class="toggle-pill" data-blocked="false"><span>Allow AI training</span><input type="checkbox" id="mTrain" /></label>
+              <label class="toggle-pill" data-blocked="true"><span>Allow AI inference</span><input type="checkbox" id="mInfer" checked /></label>
+              <label class="toggle-pill" data-blocked="true"><span>Article 50 disclosure</span><input type="checkbox" id="mArt50" checked /></label>
+            </div>
+            <div class="code-shell">
+              <div class="code-bar"><span>.well-known/trustglyph.json</span><button class="copy-btn" data-copy="manifestOut">Copy</button></div>
+              <pre class="code-pre" id="manifestOut">{}</pre>
+            </div>
+          </div>
+
+          <div class="glass-card card-pad reveal">
+            <div class="tool-header">
+              <div>
+                <h3>Live Badge Preview</h3>
+                <p class="lead" style="font-size:.88rem">Embed on your site in one line.</p>
+              </div>
+            </div>
+            <div class="badge-stage">
+              <img id="badgePreview" src="/badge.svg?domain=example.com&tier=T2&score=92" alt="TrustGlyph badge preview" width="260" height="36" />
+              <span class="status-tag tag-blocked" id="badgeTierLabel">T2 · Verified</span>
+            </div>
+            <div class="form-grid-2">
+              <div class="field"><label for="bDomain">Domain</label><input id="bDomain" value="example.com" /></div>
+              <div class="field"><label for="bScore">Score</label><input id="bScore" type="number" min="0" max="100" value="92" /></div>
+            </div>
+            <div class="code-shell">
+              <div class="code-bar"><span>HTML embed</span><button class="copy-btn" data-copy="badgeEmbed">Copy</button></div>
+              <pre class="code-pre" id="badgeEmbed">&lt;img src="https://trustglyph-scan.pages.dev/badge.svg?domain=example.com&amp;tier=T2&amp;score=92" alt="Verified by TrustGlyph" /&gt;</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="compliance" style="padding-top:1rem">
+      <div class="container">
+        <div class="glass-card compliance-banner reveal">
+          <span class="eyebrow"><span class="pulse-dot"></span> EU AI Act · Article 50</span>
+          <h2>August 2026 is not optional.</h2>
+          <p class="lead" style="max-width:720px">From August 2, 2026, providers and deployers of AI systems in the EU must mark AI-generated or AI-assisted content in a machine-readable format. TrustGlyph gives you the manifest, DNS proof, and exportable compliance report.</p>
+          <div class="timeline">
+            <div class="timeline-node active"><div class="timeline-date">NOW → 2026</div><strong>Prepare</strong><p class="lead" style="font-size:.9rem;margin-top:.35rem">Publish manifest, declare AI crawler rules, add DNS anchor.</p></div>
+            <div class="timeline-node"><div class="timeline-date">AUG 2, 2026</div><strong>Enforce</strong><p class="lead" style="font-size:.9rem;margin-top:.35rem">Machine-readable disclosure obligations become applicable.</p></div>
+            <div class="timeline-node"><div class="timeline-date">2027+</div><strong>Scale</strong><p class="lead" style="font-size:.9rem;margin-top:.35rem">Continuous monitoring, signed manifests, enterprise dossiers.</p></div>
+          </div>
+          <a href="/compliance/eu-ai-act-article-50" class="btn btn-primary">Read the Article 50 guide →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Pricing</span>
+          <h2>Start free. Upgrade when you need proof.</h2>
+          <p class="lead">Self-serve. Cancel anytime. Invoicing &amp; VAT handled by our Merchant of Record.</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="glass-card pricing-card interactive reveal">
+            <h3>T1 — Free</h3>
+            <div class="price-row"><span class="price-amount">0 €</span><span class="price-period">/mo</span></div>
+            <ul class="feature-list">
+              <li>Public scanner</li>
+              <li>Self-declared manifest</li>
+              <li>Free generators</li>
+              <li>Public report page</li>
+            </ul>
+            <a href="#scan" class="btn btn-ghost">Scan free</a>
+          </div>
+          <div class="glass-card pricing-card featured interactive reveal">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem"><h3>Pro</h3><span class="popular-pill">Most popular</span></div>
+            <div class="price-row"><span class="price-amount">79 €</span><span class="price-period">/mo</span></div>
+            <ul class="feature-list">
+              <li>Verified T2 badge</li>
+              <li>DNS ownership check</li>
+              <li>Continuous monitoring</li>
+              <li>Email drift alerts</li>
+            </ul>
+            <a href="#" class="btn btn-primary" data-checkout="pro">Upgrade to Pro</a>
+          </div>
+          <div class="glass-card pricing-card interactive reveal">
+            <h3>Business</h3>
+            <div class="price-row"><span class="price-amount">199 €</span><span class="price-period">/mo</span></div>
+            <ul class="feature-list">
+              <li>Everything in Pro</li>
+              <li>Exportable Article 50 reports</li>
+              <li>Multi-domain</li>
+              <li>REST API access</li>
+            </ul>
+            <a href="#" class="btn btn-ghost" data-checkout="business">Choose Business</a>
+          </div>
+          <div class="glass-card pricing-card interactive reveal">
+            <h3>Enterprise</h3>
+            <div class="price-row"><span class="price-amount">499 €</span><span class="price-period">/mo</span></div>
+            <ul class="feature-list">
+              <li>Everything in Business</li>
+              <li>Organization verification (T3)</li>
+              <li>Signed manifests / C2PA</li>
+              <li>SLA &amp; priority support</li>
+            </ul>
+            <a href="#" class="btn btn-ghost" data-checkout="enterprise">Contact / Upgrade</a>
+          </div>
+        </div>
+
+        <div class="glass-card lead-box reveal">
+          <div class="section-header" style="margin:0 0 1rem;text-align:left;max-width:none">
+            <h2 style="font-size:1.55rem">Request early access</h2>
+            <p class="lead" style="font-size:.95rem">Leave your email and we'll notify you when paid plans open.</p>
+          </div>
+          <form id="leadForm" class="lead-form-grid" autocomplete="email">
+            <div class="field">
+              <label for="leadEmail">Work email</label>
+              <input id="leadEmail" type="email" placeholder="you@company.com" required />
+            </div>
+            <div class="field">
+              <label for="leadPlan">Plan</label>
+              <select id="leadPlan">
+                <option value="pro">Pro — 79 €/mo</option>
+                <option value="business">Business — 199 €/mo</option>
+                <option value="enterprise">Enterprise — 499 €/mo</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="leadDomain">Domain (optional)</label>
+              <input id="leadDomain" type="text" placeholder="yourdomain.com" />
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end">
+              <button type="submit" class="btn btn-primary" style="width:100%">Request Access</button>
+            </div>
+          </form>
+          <div class="lead-feedback" id="leadFeedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">FAQ</span>
+          <h2>Questions, answered.</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item reveal"><summary>What is the TrustGlyph Protocol?<span class="faq-plus">+</span></summary><div class="faq-body">An open, MIT-licensed specification letting any domain publish a machine-readable AI provenance and crawler governance manifest at <code>/.well-known/trustglyph.json</code>, optionally anchored in DNS.</div></details>
+          <details class="faq-item reveal"><summary>How does EU AI Act Article 50 affect publishers in August 2026?<span class="faq-plus">+</span></summary><div class="faq-body">Starting August 2, 2026, Article 50 requires machine-readable disclosure of AI-generated or manipulated content, with clear signals for synthetic media and editorial responsibility.</div></details>
+          <details class="faq-item reveal"><summary>How is the Trust Score (0–100) calculated?<span class="faq-plus">+</span></summary><div class="faq-body">Five weighted signals: manifest validity (30), DNS verification (20), explicit AI crawler rules in robots.txt (20), HTTPS + security headers (15), and Article 50 transparency metadata (15).</div></details>
+          <details class="faq-item reveal"><summary>Do I need a backend to adopt TrustGlyph?<span class="faq-plus">+</span></summary><div class="faq-body">No. Upload a static JSON file and optionally add one DNS TXT record. Works on Cloudflare Pages, Vercel, Netlify, WordPress or any static host.</div></details>
+          <details class="faq-item reveal"><summary>What is the difference between T1, T2 and T3?<span class="faq-plus">+</span></summary><div class="faq-body">T1 is self-declared. T2 adds DNS ownership verification + continuous monitoring. T3 includes signed manifests, C2PA alignment and enterprise compliance dossiers.</div></details>
+          <details class="faq-item reveal"><summary>Can TrustGlyph alert us if our rules break?<span class="faq-plus">+</span></summary><div class="faq-body">Yes. Paid plans automatically re-scan your domains on a schedule and log drift alerts whenever your score drops, a manifest becomes unreachable, or robots.txt directives change.</div></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <span class="brand"><img src="/favicon.svg" alt="" width="24" height="24" /> TrustGlyph</span>
+          <p class="lead" style="font-size:.9rem;margin-top:.75rem">Verifiable trust &amp; AI provenance protocol for the AI web.</p>
+        </div>
+        <div class="footer-col"><h4>Protocol</h4><a href="/.well-known/trustglyph.json">Manifest spec</a><a href="/sitemap.xml">Sitemap</a><a href="#tools">Generators</a></div>
+        <div class="footer-col"><h4>Tools</h4><a href="#scan">Scanner</a><a href="/ai-bots/gptbot">GPTBot rules</a><a href="/ai-bots/claudebot">ClaudeBot rules</a><a href="/ai-bots/perplexitybot">PerplexityBot rules</a></div>
+        <div class="footer-col"><h4>Compliance</h4><a href="/compliance/eu-ai-act-article-50">EU AI Act Article 50</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 TrustGlyph · MIT Protocol</span>
+        <span>Built for the EU AI Act Article 50 era</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
 </body>
 </html>
