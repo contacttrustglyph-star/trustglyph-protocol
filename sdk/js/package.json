@@ -1,1 +1,15 @@
-{"name":"trustglyph","version":"0.1.0","description":"TrustGlyph Protocol JS SDK","type":"module","main":"trustglyph.js","license":"MIT"}
+{
+  "name": "trustglyph",
+  "version": "0.1.0",
+  "description": "TrustGlyph Protocol JS SDK — verify AI provenance, crawler rules and EU AI Act Article 50 compliance.",
+  "type": "module",
+  "main": "trustglyph.js",
+  "license": "MIT",
+  "homepage": "https://trustglyph-scan.pages.dev/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/contacttrustglyph-star/trustglyph-protocol.git"
+  },
+  "keywords": ["ai-provenance", "eu-ai-act", "article-50", "robots-txt", "trustglyph", "gptbot", "claudebot"],
+  "author": "TrustGlyph"
+}
