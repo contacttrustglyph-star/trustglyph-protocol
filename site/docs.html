@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Developer Docs & API — TrustGlyph Protocol</title><meta name="description" content="TrustGlyph Protocol docs: manifest, DNS TXT, Scanner API, badge, npm/PyPI SDKs and WordPress plugin."><link rel="canonical" href="https://trustglyph-scan.pages.dev/docs"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"></head><body>
+<header class="site-header"><div class="container nav-inner"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28"><span>TrustGlyph</span></a><a href="/#scan" class="btn btn-primary btn-sm">Scan Free</a></div></header>
+<main class="section" style="padding-top:2.5rem"><div class="container" style="max-width:860px">
+<span class="eyebrow">Developer docs · v0.1</span><h1 style="font-size:clamp(1.8rem,4vw,2.8rem)">Protocol &amp; API Documentation</h1>
+<div class="glass-card card-pad"><h2>1. Manifest</h2><p class="lead">Publish <code>https://&lt;domain&gt;/.well-known/trustglyph.json</code> with <code>protocol: "TrustGlyph"</code>, <code>ai_policy</code>, <code>content_provenance</code> and optional <code>enterprise_verified</code>.</p><div class="code-shell"><div class="code-bar"><span>/.well-known/trustglyph.json</span></div><pre class="code-pre">{"protocol":"TrustGlyph","version":"0.1","domain":"example.com","tier":"T1","ai_policy":{"training_allowed":false,"inference_allowed":true,"article50_disclosure":true},"content_provenance":{"human_authored":true,"ai_generated":false,"ai_assisted":false},"verification":{"dns_txt_record":"trustglyph-verification=&lt;PUBLIC_KEY&gt;"}}</pre></div></div>
+<div class="glass-card card-pad"><h2>2. DNS anchor</h2><p class="lead">Add TXT record <code>trustglyph-verification=&lt;key&gt;</code> (or on <code>_trustglyph.&lt;domain&gt;</code>) to reach Tier T2.</p></div>
+<div class="glass-card card-pad"><h2>3. Scanner API</h2><div class="code-shell"><div class="code-bar"><span>REST</span></div><pre class="code-pre">GET /api/scan?domain=example.com
+POST /api/scan  {"domain":"example.com"}
+GET /api/stats
+GET /badge.svg?domain=example.com&amp;tier=T2&amp;score=92
+GET /sitemap.xml</pre></div></div>
+<div class="glass-card card-pad"><h2>4. SDKs &amp; integrations</h2><ul class="feature-list"><li>JavaScript: <code>npm install trustglyph</code></li><li>Python: <code>pip install trustglyph</code></li><li>WordPress plugin: <a href="https://github.com/contacttrustglyph-star/trustglyph-protocol/tree/main/packages/wordpress-plugin">packages/wordpress-plugin</a></li><li>Open protocol (MIT): <a href="https://github.com/contacttrustglyph-star/trustglyph-protocol">GitHub repo</a></li></ul></div>
+</div></main>
+<footer class="site-footer"><div class="container footer-bottom" style="border:0;margin:0;padding:0"><span>© 2026 TrustGlyph · MIT Protocol</span><span><a href="/security">Security</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/contact">Contact</a></span></div></footer>
+</body></html>

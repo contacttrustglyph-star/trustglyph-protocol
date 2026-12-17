@@ -9,7 +9,7 @@ export async function onRequestGet(context) {
   const bots = ["gptbot","claudebot","perplexitybot","google-extended","ccbot","bytespider","applebot-extended","meta-externalagent"];
   const base = "https://trustglyph-scan.pages.dev";
   const urls = [
-    `${base}/`,
+    `${base}/`, `${base}/docs`, `${base}/security`, `${base}/terms`, `${base}/privacy`, `${base}/contact`,
     `${base}/compliance/eu-ai-act-article-50`,
     ...bots.map(b => `${base}/ai-bots/${b}`),
     ...scanned.map(s => `${base}/scan/${s.domain}`)

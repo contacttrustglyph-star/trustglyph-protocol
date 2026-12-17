@@ -108,7 +108,7 @@ export async function onRequestGet(context) {
 <footer class="site-footer">
   <div class="container footer-bottom" style="border:0;margin:0;padding:0">
     <span>© 2026 TrustGlyph · MIT Protocol</span>
-    <a href="/sitemap.xml">Sitemap</a>
+    <a href="/sitemap.xml">Sitemap</a> · <a href="/docs">Docs</a> · <a href="/security">Security</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/contact">Contact</a>
   </div>
 </footer>
 </body>

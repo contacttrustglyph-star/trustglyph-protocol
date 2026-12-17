@@ -1,0 +1,15 @@
+export async function onRequestGet(context) {
+  const url = new URL(context.request.url);
+  const secret = url.searchParams.get("secret");
+  if (!context.env.CRON_SECRET || secret !== context.env.CRON_SECRET) {
+    return Response.json({ error: "unauthorized" }, { status: 401 });
+  }
+  if (!context.env.DB) return Response.json({ leads: [] });
+  try {
+    await context.env.DB.prepare("CREATE TABLE IF NOT EXISTS leads (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT, domain TEXT, plan TEXT, created_at TEXT)").run();
+    const res = await context.env.DB.prepare("SELECT id, email, domain, plan, created_at FROM leads ORDER BY id DESC LIMIT 100").all();
+    return Response.json({ count: (res.results || []).length, leads: res.results || [] });
+  } catch (e) {
+    return Response.json({ error: e.message }, { status: 500 });
+  }
+}
