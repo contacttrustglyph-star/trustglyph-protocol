@@ -1,0 +1,7 @@
+README.md
+pyproject.toml
+trustglyph/__init__.py
+trustglyph.egg-info/PKG-INFO
+trustglyph.egg-info/SOURCES.txt
+trustglyph.egg-info/dependency_links.txt
+trustglyph.egg-info/top_level.txt

@@ -1,0 +1,15 @@
+Metadata-Version: 2.4
+Name: trustglyph
+Version: 0.1.0
+Summary: TrustGlyph Protocol Python SDK
+Author: TrustGlyph
+License: MIT
+Requires-Python: >=3.8
+Description-Content-Type: text/markdown
+
+# trustglyph
+
+Official Python SDK for TrustGlyph Protocol — AI provenance, crawler rules and EU AI Act Article 50.
+
+Install: pip install trustglyph
+Usage: from trustglyph import verify_domain
