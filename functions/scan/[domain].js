@@ -9,14 +9,6 @@ function esc(s) {
     .replace(/'/g, "&#39;");
 }
 
-function gradeColor(g) {
-  if (g === "A+" || g === "A") return "#10B981";
-  if (g === "B") return "#3B82F6";
-  if (g === "C") return "#F59E0B";
-  if (g === "D" || g === "F") return "#EF4444";
-  return "#6B7280";
-}
-
 function scoreToGrade(score) {
   if (score >= 90) return "A+";
   if (score >= 80) return "A";
@@ -26,11 +18,24 @@ function scoreToGrade(score) {
   return "F";
 }
 
-function botPill(status) {
-  if (status === "blocked") return '<span style="background:#7f1d1d;color:#fecaca;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;">BLOQUÉ</span>';
-  if (status === "allowed") return '<span style="background:#064e3b;color:#a7f3d0;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;">AUTORISÉ</span>';
-  return '<span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;">NON SPÉCIFIÉ</span>';
+function gradeMeta(g) {
+  if (g === "A+" || g === "A") return { color: "#00D4AA", bg: "rgba(0,212,170,.14)", border: "rgba(0,212,170,.45)", label: "Excellent" };
+  if (g === "B") return { color: "#3BE8FF", bg: "rgba(59,232,255,.12)", border: "rgba(59,232,255,.4)", label: "Solide" };
+  if (g === "C") return { color: "#F5B942", bg: "rgba(245,185,66,.14)", border: "rgba(245,185,66,.45)", label: "Moyen" };
+  if (g === "D" || g === "F") return { color: "#FF5C77", bg: "rgba(255,92,119,.14)", border: "rgba(255,92,119,.45)", label: "Critique" };
+  return { color: "#9BA8BB", bg: "rgba(155,168,187,.12)", border: "rgba(155,168,187,.35)", label: "Inconnu" };
 }
+
+function botPill(status) {
+  if (status === "blocked") return '<span class="pill pill-danger">Bloqué</span>';
+  if (status === "allowed") return '<span class="pill pill-ok">Autorisé</span>';
+  return '<span class="pill pill-muted">Non spécifié</span>';
+}
+
+const LOGO_SVG = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z" stroke="#00D4AA" stroke-width="1.8" fill="rgba(0,212,170,0.12)"/>
+  <path d="M8.5 12.3l2.3 2.3 4.7-4.7" stroke="#3BE8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
 
 export async function onRequestGet(context) {
   const domainParam = context.params.domain;
@@ -63,7 +68,7 @@ export async function onRequestGet(context) {
   const domain = esc(report.domain || domainParam);
   const score = Number(report.score || 0);
   const grade = report.grade || scoreToGrade(score);
-  const gColor = gradeColor(grade);
+  const gm = gradeMeta(grade);
   const tier = report.tier || "T0";
   const aiRules = report.ai_rules || {};
   const pillars = report.pillars || {
@@ -83,41 +88,40 @@ export async function onRequestGet(context) {
   }
 
   const pillTraining = blockedCount > 0
-    ? '<span style="background:#064e3b;color:#a7f3d0;border:1px solid #10B981;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;">🛡️ Training IA : Bloqué / Restreint</span>'
+    ? '<span class="pill pill-ok">🛡️ Training IA : Bloqué / Restreint</span>'
     : (allowedCount > 0
-      ? '<span style="background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;">⚠️ Training IA : Ouvert</span>'
-      : '<span style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;">Training IA : Non spécifié</span>');
+      ? '<span class="pill pill-danger">⚠️ Training IA : Ouvert</span>'
+      : '<span class="pill pill-muted">Training IA : Non spécifié</span>');
 
   const pillTdm = report.tdmrep_present
-    ? '<span style="background:#064e3b;color:#a7f3d0;border:1px solid #10B981;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;">✅ Opt-out UE (TDM) : Présent</span>'
-    : '<span style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;">❌ Opt-out UE (TDM) : Absent</span>';
+    ? '<span class="pill pill-ok">✅ Opt-out UE (TDM) : Présent</span>'
+    : '<span class="pill pill-muted">❌ Opt-out UE (TDM) : Absent</span>';
 
   const pillSigned = report.dns_verified
-    ? '<span style="background:#064e3b;color:#a7f3d0;border:1px solid #10B981;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;">🔐 Politique signée DNS : Oui (T2+)</span>'
-    : '<span style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;">🔓 Politique signée DNS : Non</span>';
+    ? '<span class="pill pill-ok">🔐 Politique signée DNS : Oui (T2+)</span>'
+    : '<span class="pill pill-muted">🔓 Politique signée DNS : Non</span>';
 
   const botRows = Object.entries(aiRules).map(([bot, status]) => `
     <tr>
-      <td style="padding:10px 8px;border-bottom:1px solid #1e293b;color:#F5F7FA;font-family:monospace;font-size:13px;">${esc(bot)}</td>
-      <td style="padding:10px 8px;border-bottom:1px solid #1e293b;text-align:right;">${botPill(status)}</td>
+      <td class="bot-name">${esc(bot)}</td>
+      <td class="bot-status">${botPill(status)}</td>
     </tr>`).join("");
 
   function bar(label, val, max) {
     const pct = Math.round((val / max) * 100);
     return `
-      <div style="margin-bottom:14px;">
-        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;color:#F5F7FA;">
+      <div class="bar-row">
+        <div class="bar-head">
           <span>${esc(label)}</span>
-          <span style="color:#9BA8BB;">${val}/${max}</span>
+          <span class="muted">${val}/${max}</span>
         </div>
-        <div style="height:8px;background:#0B1F3A;border-radius:99px;overflow:hidden;">
-          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#00D4AA,#3BE8FF);"></div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${pct}%"></div>
         </div>
       </div>`;
   }
 
-  const badgeEmbed = `<a href="https://trustglyph-scan.pages.dev/scan/${domain}" target="_blank" rel="noopener"><img src="https://trustglyph-scan.pages.dev/badge.svg?domain=${domain}&tier=${esc(tier)}&score=${score}" alt="TrustGlyph ${esc(grade)} - ${score}/100" height="28"></a>`;
-
+  const badgeEmbed = `<a href="https://trustglyph-scan.pages.dev/scan/${domain}" target="_blank" rel="noopener"><img src="https://trustglyph-scan.pages.dev/badge.svg?domain=${domain}&tier=${esc(tier)}&score=${score}&grade=${esc(grade)}" alt="TrustGlyph ${esc(grade)} - ${score}/100" height="28"></a>`;
   const canonical = `https://trustglyph-scan.pages.dev/scan/${domain}`;
 
   const html = `<!DOCTYPE html>
@@ -130,95 +134,216 @@ export async function onRequestGet(context) {
 <link rel="canonical" href="${canonical}">
 <meta property="og:title" content="${domain} — TrustGlyph ${esc(grade)} (${score}/100)">
 <meta property="og:description" content="${esc(verdict)}">
-<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
+  :root {
+    --bg: #050814;
+    --bg2: #0B1F3A;
+    --accent: #00D4AA;
+    --accent2: #3BE8FF;
+    --text: #F5F7FA;
+    --muted: #9BA8BB;
+    --card: rgba(11, 31, 58, 0.62);
+    --border: rgba(0, 212, 170, 0.18);
+  }
   * { box-sizing: border-box; }
-  body { margin:0; background:#050814; color:#F5F7FA; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height:1.5; }
-  a { color:#3BE8FF; text-decoration:none; }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
-  .card { background: rgba(11,31,58,.85); border:1px solid #1e3a5f; border-radius:16px; padding:24px; margin-bottom:20px; }
-  .btn { display:inline-block; padding:12px 20px; border-radius:10px; background:linear-gradient(90deg,#00D4AA,#3BE8FF); color:#050814; font-weight:800; border:0; cursor:pointer; font-size:15px; }
-  .btn-secondary { display:inline-block; padding:12px 20px; border-radius:10px; background:#0B1F3A; color:#F5F7FA; border:1px solid #1e3a5f; font-weight:700; cursor:pointer; font-size:14px; }
-  input[type=email] { flex:1; min-width:220px; padding:12px 14px; border-radius:10px; border:1px solid #1e3a5f; background:#050814; color:#F5F7FA; font-size:15px; }
-  @media (max-width:600px) { .grade-num { font-size: 76px !important; } }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(60% 40% at 50% 0%, rgba(0, 212, 170, 0.16), transparent 70%),
+      radial-gradient(40% 30% at 85% 15%, rgba(59, 232, 255, 0.10), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  a { color: var(--accent2); text-decoration: none; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 20px 16px 64px; }
+
+  /* Header identique à la landing */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0 22px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--text); }
+  .ver-badge {
+    font-size: 11px; font-weight: 700; color: var(--accent);
+    background: rgba(0, 212, 170, 0.12);
+    border: 1px solid rgba(0, 212, 170, 0.35);
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .menu-btn {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: rgba(11, 31, 58, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text); font-size: 20px; text-decoration: none;
+  }
+
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  }
+
+  .hero-scan { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+  .grade-box {
+    width: 138px; height: 138px; border-radius: 26px;
+    background: linear-gradient(180deg, rgba(5, 8, 20, 0.95), rgba(11, 31, 58, 0.9));
+    border: 1.5px solid ${gm.border};
+    box-shadow: 0 0 32px ${gm.bg};
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .grade-letter { font-size: 64px; font-weight: 900; color: ${gm.color}; line-height: 1; }
+  .grade-score { font-size: 13px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+  .eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  h1 { margin: 0 0 8px; font-size: 26px; word-break: break-word; }
+  .verdict { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .pill-ok { background: rgba(0, 212, 170, 0.12); color: #7df5dd; border: 1px solid rgba(0, 212, 170, 0.4); }
+  .pill-danger { background: rgba(255, 92, 119, 0.12); color: #ff9db0; border: 1px solid rgba(255, 92, 119, 0.4); }
+  .pill-muted { background: rgba(11, 31, 58, 0.75); color: var(--muted); border: 1px solid rgba(255,255,255,0.08); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 13px 22px; border-radius: 14px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #050814; font-weight: 800; border: 0; cursor: pointer; font-size: 15px;
+    box-shadow: 0 8px 24px rgba(0, 212, 170, 0.25);
+  }
+  .btn-sec {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 12px 18px; border-radius: 14px;
+    background: rgba(11, 31, 58, 0.75); color: var(--text);
+    border: 1px solid rgba(255,255,255,0.10); font-weight: 700; cursor: pointer; font-size: 14px;
+  }
+
+  h2 { margin: 0 0 14px; font-size: 18px; }
+  .muted { color: var(--muted); font-size: 13px; }
+
+  .bar-row { margin-bottom: 14px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+  .bar-track { height: 8px; background: rgba(5, 8, 20, 0.9); border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 999px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  .bot-name { padding: 10px 6px; border-bottom: 1px solid rgba(255,255,255,0.06); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  .bot-status { padding: 10px 6px; border-bottom: 1px solid rgba(255,255,255,0.06); text-align: right; }
+
+  textarea {
+    width: 100%; min-height: 76px; background: rgba(5, 8, 20, 0.9);
+    color: var(--text); border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 12px; padding: 10px; font-family: ui-monospace, monospace; font-size: 12px;
+  }
+  input[type=email] {
+    flex: 1; min-width: 220px; padding: 13px 14px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.10); background: rgba(5, 8, 20, 0.9);
+    color: var(--text); font-size: 15px;
+  }
+
+  .footer-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 22px; }
+  @media (max-width: 560px) {
+    .hero-scan { justify-content: center; text-align: center; }
+    .pills { justify-content: center; }
+    .grade-letter { font-size: 58px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-    <a href="/" style="font-weight:800;color:#F5F7FA;font-size:18px;">🛡️ TrustGlyph</a>
-    <a href="/?domain=${domain}" class="btn-secondary" style="padding:8px 12px;font-size:13px;">Scanner un autre domaine</a>
-  </div>
+  <header class="topbar">
+    <a href="/" class="brand">
+      ${LOGO_SVG}
+      <span>TrustGlyph</span>
+      <span class="ver-badge">v0.1</span>
+    </a>
+    <a href="/" class="menu-btn" aria-label="Accueil">☰</a>
+  </header>
 
-  <div class="card" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;">
-    <div style="width:140px;height:140px;border-radius:24px;background:#050814;border:2px solid ${gColor};display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;">
-      <div class="grade-num" style="font-size:64px;font-weight:900;color:${gColor};line-height:1;">${esc(grade)}</div>
-      <div style="font-size:13px;color:#9BA8BB;margin-top:4px;">${score}/100</div>
-    </div>
-    <div style="flex:1;min-width:240px;">
-      <div style="font-size:13px;color:#9BA8BB;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Audit IA &amp; Provenance</div>
-      <h1 style="margin:0 0 8px;font-size:26px;word-break:break-word;">${domain}</h1>
-      <p style="margin:0;color:#9BA8BB;font-size:15px;">${esc(verdict)}</p>
-      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
-        ${pillTraining}
-        ${pillTdm}
-        ${pillSigned}
+  <div class="card">
+    <div class="hero-scan">
+      <div class="grade-box">
+        <div class="grade-letter">${esc(grade)}</div>
+        <div class="grade-score">${score}/100 · ${gm.label}</div>
+      </div>
+      <div style="flex:1;min-width:240px;">
+        <div class="eyebrow">Audit IA &amp; Provenance</div>
+        <h1>${domain}</h1>
+        <p class="verdict">${esc(verdict)}</p>
+        <div class="pills">
+          ${pillTraining}
+          ${pillTdm}
+          ${pillSigned}
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+  <div class="card" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
     <div>
       <strong style="font-size:16px;">Corriger votre site en 30 secondes</strong>
-      <div style="color:#9BA8BB;font-size:13px;">Ajoutez robots.txt IA + tdmrep.json + signature DNS pour passer en A+.</div>
+      <div class="muted">Ajoutez robots.txt IA + tdmrep.json + signature DNS pour passer en A+.</div>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <a href="#tg-watch" class="btn">Recevoir le guide &amp; la veille gratuite</a>
-      <a href="/docs" class="btn-secondary">Voir la doc</a>
+      <a href="/tools/generator?domain=${domain}" class="btn">Générer mes fichiers IA</a>
+      <a href="/#scan" class="btn-sec">Scanner un autre domaine</a>
     </div>
   </div>
 
   <div class="card">
-    <h2 style="margin:0 0 16px;font-size:18px;">Détail des 4 piliers</h2>
+    <h2>Détail des 4 piliers</h2>
     ${bar("1. Contrôle du crawl IA (robots.txt)", pillars.crawl_ai_control || 0, 35)}
     ${bar("2. Standards UE & IA (TDMRep, llms.txt, Art. 50)", pillars.eu_ai_standards || 0, 25)}
     ${bar("3. Sécurité transport (HTTPS + headers)", pillars.transport_security || 0, 15)}
     ${bar("4. Identité & signature cryptographique (DNS)", pillars.identity_signature || 0, 25)}
-    <div style="margin-top:12px;font-size:12px;color:#9BA8BB;">
-      Tiers : <strong>${esc(tier)}</strong> · Manifeste : ${report.manifest_present ? "présent" : "absent"} · DNS vérifié : ${report.dns_verified ? "oui" : "non"} · TDMRep : ${report.tdmrep_present ? "oui" : "non"} · llms.txt : ${report.llms_txt_present ? "oui" : "non"}
+    <div class="muted" style="margin-top:10px;">
+      Tier : <strong>${esc(tier)}</strong> · Manifeste : ${report.manifest_present ? "présent" : "absent"} · DNS vérifié : ${report.dns_verified ? "oui" : "non"} · TDMRep : ${report.tdmrep_present ? "oui" : "non"} · llms.txt : ${report.llms_txt_present ? "oui" : "non"}
     </div>
   </div>
 
   <div class="card">
-    <h2 style="margin:0 0 12px;font-size:18px;">Politique des 15 bots IA suivis</h2>
-    <table style="width:100%;border-collapse:collapse;">
-      <tbody>${botRows}</tbody>
-    </table>
+    <h2>Politique des 15 bots IA suivis</h2>
+    <table><tbody>${botRows}</tbody></table>
   </div>
 
   <div class="card">
-    <h2 style="margin:0 0 8px;font-size:18px;">Badge à intégrer sur ${domain}</h2>
-    <p style="margin:0 0 10px;color:#9BA8BB;font-size:13px;">Copiez ce code dans le pied de page de votre site :</p>
-    <textarea readonly id="badge-code" style="width:100%;height:70px;background:#050814;color:#F5F7FA;border:1px solid #1e3a5f;border-radius:10px;padding:10px;font-family:monospace;font-size:12px;">${esc(badgeEmbed)}</textarea>
-    <button class="btn-secondary" id="copy-badge" style="margin-top:8px;">Copier le code du badge</button>
+    <h2>Badge à intégrer sur ${domain}</h2>
+    <p class="muted" style="margin:0 0 10px;">Copiez ce code dans le pied de page de votre site :</p>
+    <textarea readonly id="badge-code">${esc(badgeEmbed)}</textarea>
+    <div style="margin-top:10px;">
+      <button class="btn-sec" id="copy-badge">Copier le code du badge</button>
+    </div>
   </div>
 
-  <div class="card" id="tg-watch" style="border-color:#00D4AA;">
-    <h2 style="margin:0 0 8px;font-size:20px;">Ne ratez pas le prochain changement de politique IA</h2>
-    <p style="margin:0 0 16px;color:#9BA8BB;font-size:14px;">
-      Recevez une alerte gratuite par email si les règles IA / <code>robots.txt</code> de <strong>${domain}</strong> changent, si un nouveau bot IA majeur apparaît, ou avant l'échéance UE AI Act (août 2026).
+  <div class="card" id="tg-watch" style="border-color:rgba(0,212,170,0.45);">
+    <h2>Ne ratez pas le prochain changement de politique IA</h2>
+    <p class="muted" style="margin:0 0 14px;">
+      Recevez une alerte gratuite par email si les règles IA / <code>robots.txt</code> de <strong>${domain}</strong> changent, ou avant l'échéance UE AI Act (août 2026).
     </p>
     <form id="tg-watch-form" style="display:flex;gap:10px;flex-wrap:wrap;">
       <input id="tg-watch-email" type="email" required placeholder="vous@entreprise.com">
       <button type="submit" class="btn">Activer la veille gratuite</button>
     </form>
     <p id="tg-watch-msg" style="margin:12px 0 0;font-size:14px;display:none;"></p>
-    <p style="margin:12px 0 0;font-size:12px;color:#9BA8BB;">Gratuit. Pas de carte bancaire. Désinscription en 1 clic.</p>
+    <p class="muted" style="margin:10px 0 0;">Gratuit. Pas de carte bancaire. Désinscription en 1 clic.</p>
   </div>
 
-  <div style="font-size:12px;color:#9BA8BB;text-align:center;margin-top:24px;">
+  <div class="footer-note">
     TrustGlyph est un outil d'analyse technique et de déclaration machine-readable. Il ne constitue pas un avis juridique ni une certification officielle de conformité à l'EU AI Act.
-    <br><a href="/privacy">Confidentialité</a> · <a href="/terms">Conditions</a> · <a href="/?refresh=1&domain=${domain}">Actualiser ce scan</a>
+    <br><a href="/privacy">Confidentialité</a> · <a href="/terms">Conditions</a> · <a href="/scan/${domain}?refresh=1">Actualiser ce scan</a>
   </div>
 </div>
 
@@ -231,7 +356,7 @@ export async function onRequestGet(context) {
       if (!ta) return;
       ta.select();
       try { document.execCommand("copy"); copyBtn.textContent = "✅ Copié !"; }
-      catch(e) { copyBtn.textContent = "Sélectionnez et copiez manuellement"; }
+      catch(e) { copyBtn.textContent = "Copiez manuellement"; }
       setTimeout(function(){ copyBtn.textContent = "Copier le code du badge"; }, 2500);
     });
   }
@@ -266,7 +391,7 @@ export async function onRequestGet(context) {
         msg.style.color = "#00D4AA";
         msg.textContent = "✅ Veille activée ! Vous recevrez une alerte si la politique IA de ce domaine change.";
       } catch (err) {
-        msg.style.color = "#ef4444";
+        msg.style.color = "#FF5C77";
         msg.textContent = "Erreur : " + err.message;
       }
     });
