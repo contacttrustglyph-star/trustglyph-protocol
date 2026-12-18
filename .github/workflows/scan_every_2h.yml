@@ -1,0 +1,44 @@
+name: TrustGlyph Scan Every 2h
+
+on:
+  schedule:
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Domains to scan (default 400)"
+        required: false
+        default: "400"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Tranco top 1M (cached)
+        run: |
+          if [ ! -f top-1m.csv ]; then
+            curl -fsSL "https://tranco-list.eu/top-1m.csv.zip" -o tranco.zip
+            unzip -q tranco.zip
+          fi
+
+      - name: Compute slice (rotation automatique)
+        id: slice
+        run: |
+          # Compteur rotatif persistant via cache GitHub
+          HOUR=$(date -u +%H)
+          DAY=$(date -u +%j)
+          SLICE=$(( (10#$DAY * 12 + 10#$HOUR / 2) * 400 ))
+          COUNT=${{ github.event.inputs.count || 400 }}
+          echo "start=$SLICE" >> $GITHUB_OUTPUT
+          echo "count=$COUNT" >> $GITHUB_OUTPUT
+          echo "→ Slice $SLICE (+$COUNT) — day $DAY hour $HOUR"
+
+      - name: Run batch
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          TG_BASE: "https://trustglyph-scan.pages.dev"
+        run: |
+          node scripts/batch_scan_tranco.mjs "${{ steps.slice.outputs.start }}" "${{ steps.slice.outputs.count }}"
