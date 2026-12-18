@@ -26,8 +26,10 @@ export async function onRequestGet() {
   h1{margin:0 0 10px;font-size:26px}
   h2{margin:0 0 10px;font-size:18px}
   .muted{color:var(--muted);font-size:14px}
-  .check{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;font-size:14px}
-  .check input{margin-top:3px}
+  .check{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;font-size:14px;cursor:pointer}
+  .check input{margin-top:4px;flex-shrink:0;accent-color:#00D4AA;width:16px;height:16px}
+  .check span{flex:1;line-height:1.5}
+  code{background:rgba(5,8,20,0.9);border:1px solid rgba(255,255,255,0.10);padding:2px 6px;border-radius:6px;font-family:ui-monospace,monospace;font-size:12px;color:#3BE8FF}
   .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:14px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#050814;font-weight:800;border:0;cursor:pointer;font-size:15px}
   .btn-sec{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:12px;background:rgba(11,31,58,0.75);color:var(--text);border:1px solid rgba(255,255,255,0.10);font-weight:700;font-size:14px}
 </style>
@@ -46,13 +48,13 @@ export async function onRequestGet() {
 
   <div class="card">
     <h2>Checklist interactive</h2>
-    <label class="check"><input type="checkbox"> Politique IA publique décrivant l'usage de l'IA sur le site</label>
-    <label class="check"><input type="checkbox"> Règles explicites par bot IA dans <code>robots.txt</code> (GPTBot, ClaudeBot, PerplexityBot, etc.)</label>
-    <label class="check"><input type="checkbox"> Fichier <code>/.well-known/tdmrep.json</code> pour l'opt-out TDM (UE)</label>
-    <label class="check"><input type="checkbox"> Fichier <code>llms.txt</code> ou métadonnées lisibles par les moteurs IA</label>
-    <label class="check"><input type="checkbox"> En-têtes HTTP de sécurité et politique IA (<code>HSTS</code>, <code>X-Robots-Tag</code>, <code>CSP</code>)</label>
-    <label class="check"><input type="checkbox"> Manifeste signé <code>/.well-known/trustglyph.json</code> + ancrage DNS TXT</label>
-    <p class="muted" style="margin-top:10px;">Note : cette checklist est un outil technique d'aide à la préparation, pas un avis juridique.</p>
+    <label class="check"><input type="checkbox"><span>Politique IA publique décrivant l'usage de l'IA sur le site</span></label>
+    <label class="check"><input type="checkbox"><span>Règles explicites par bot IA dans <code>robots.txt</code> (GPTBot, ClaudeBot, PerplexityBot, etc.)</span></label>
+    <label class="check"><input type="checkbox"><span>Fichier <code>/.well-known/tdmrep.json</code> pour l'opt-out TDM (UE)</span></label>
+    <label class="check"><input type="checkbox"><span>Fichier <code>llms.txt</code> ou métadonnées lisibles par les moteurs IA</span></label>
+    <label class="check"><input type="checkbox"><span>En-têtes HTTP de sécurité et politique IA (<code>HSTS</code>, <code>X-Robots-Tag</code>, <code>CSP</code>)</span></label>
+    <label class="check"><input type="checkbox"><span>Manifeste signé <code>/.well-known/trustglyph.json</code> + ancrage DNS TXT</span></label>
+    <p class="muted" style="margin-top:12px;">Note : cette checklist est un outil technique d'aide à la préparation, pas un avis juridique.</p>
   </div>
 
   <div class="card">
