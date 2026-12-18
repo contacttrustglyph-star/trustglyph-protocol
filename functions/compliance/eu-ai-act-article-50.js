@@ -1,76 +1,81 @@
-export async function onRequestGet(context) {
-  const origin = new URL(context.request.url).origin;
+const LOGO_SVG = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z" stroke="#00D4AA" stroke-width="1.8" fill="rgba(0,212,170,0.12)"/>
+  <path d="M8.5 12.3l2.3 2.3 4.7-4.7" stroke="#3BE8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
+export async function onRequestGet() {
   const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EU AI Act Article 50 Compliance Checker — Machine-Readable AI Disclosure (August 2026)</title>
-<meta name="description" content="EU AI Act Article 50 requires machine-readable marking of AI-generated content from August 2026. Scan your domain free with TrustGlyph and generate your manifest + robots.txt.">
-<link rel="canonical" href="${origin}/compliance/eu-ai-act-article-50">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/styles.css">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"EU AI Act Article 50 Compliance Checker","description":"Machine-readable AI disclosure requirements and how to comply with TrustGlyph.","url":"${origin}/compliance/eu-ai-act-article-50"}
-</script>
+<title>EU AI Act Article 50 — Checklist de conformité IA &amp; provenance | TrustGlyph</title>
+<meta name="description" content="Guide et checklist EU AI Act Article 50 : divulgation des contenus générés par IA, opt-out TDM et métadonnées lisibles par machine. Scannez votre domaine avec TrustGlyph.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root{--bg:#050814;--accent:#00D4AA;--accent2:#3BE8FF;--text:#F5F7FA;--muted:#9BA8BB;--card:rgba(11,31,58,0.62);--border:rgba(0,212,170,0.18)}
+  *{box-sizing:border-box}html,body{margin:0;padding:0}
+  body{background:radial-gradient(60% 40% at 50% 0%,rgba(0,212,170,0.16),transparent 70%),radial-gradient(40% 30% at 85% 15%,rgba(59,232,255,0.10),transparent 70%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.55;min-height:100vh}
+  a{color:var(--accent2);text-decoration:none}
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 64px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 0 22px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--text)}
+  .ver-badge{font-size:11px;font-weight:700;color:var(--accent);background:rgba(0,212,170,0.12);border:1px solid rgba(0,212,170,0.35);padding:2px 8px;border-radius:999px}
+  .menu-btn{width:42px;height:42px;border-radius:12px;background:rgba(11,31,58,0.75);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;color:var(--text);font-size:20px;text-decoration:none}
+  .card{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:20px;padding:22px;margin-bottom:18px;box-shadow:0 18px 50px rgba(0,0,0,0.35)}
+  h1{margin:0 0 10px;font-size:26px}
+  h2{margin:0 0 10px;font-size:18px}
+  .muted{color:var(--muted);font-size:14px}
+  .check{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;font-size:14px}
+  .check input{margin-top:3px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:14px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#050814;font-weight:800;border:0;cursor:pointer;font-size:15px}
+  .btn-sec{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:12px;background:rgba(11,31,58,0.75);color:var(--text);border:1px solid rgba(255,255,255,0.10);font-weight:700;font-size:14px}
+</style>
 </head>
 <body>
-<header class="site-header">
-  <div class="container nav-inner">
-    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28" /><span>TrustGlyph</span></a>
-    <a href="/#scan" class="btn btn-primary btn-sm">Scan Free</a>
+<div class="wrap">
+  <header class="topbar">
+    <a href="/" class="brand">${LOGO_SVG}<span>TrustGlyph</span><span class="ver-badge">v0.1</span></a>
+    <a href="/" class="menu-btn" aria-label="Accueil">☰</a>
+  </header>
+
+  <div class="card">
+    <h1>EU AI Act Article 50 — Checklist de conformité</h1>
+    <p class="muted">À partir d'août 2026, les fournisseurs et déployeurs de systèmes IA doivent assurer une divulgation claire et lisible par machine des contenus générés par IA. Voici les points concrets à préparer pour un site web.</p>
   </div>
-</header>
-<main class="section" style="padding-top:2.5rem">
-  <div class="container" style="max-width:820px">
-    <span class="eyebrow"><span class="pulse-dot"></span> Applicable August 2, 2026</span>
-    <h1 style="font-size:clamp(1.9rem,4.4vw,3rem)">EU AI Act — <span class="gradient-text">Article 50</span> Compliance</h1>
-    <p class="lead">Article 50 imposes transparency obligations on providers and deployers of AI systems: AI-generated or AI-assisted content must be marked in a machine-readable format, with clear disclosure to users and downstream systems.</p>
 
-    <div class="glass-card card-pad" style="margin:2rem 0">
-      <h2 style="font-size:1.4rem">Compliance checklist</h2>
-      <ul class="checklist" id="checklist">
-        <li><input type="checkbox" id="c1"><label for="c1">Publish <code>/.well-known/trustglyph.json</code> with <code>article50_disclosure: true</code></label></li>
-        <li><input type="checkbox" id="c2"><label for="c2">Declare AI crawler rules in <code>robots.txt</code> (GPTBot, ClaudeBot, PerplexityBot, Google-Extended)</label></li>
-        <li><input type="checkbox" id="c3"><label for="c3">Add DNS TXT anchor <code>trustglyph-verification=…</code> (or <code>_trustglyph</code>)</label></li>
-        <li><input type="checkbox" id="c4"><label for="c4">Enable HTTPS + security headers (nosniff, X-Frame-Options, HSTS)</label></li>
-        <li><input type="checkbox" id="c5"><label for="c5">Display the Verified by TrustGlyph badge on your site</label></li>
-      </ul>
-      <p class="lead" style="font-size:.88rem">Progress is saved locally in your browser.</p>
-    </div>
+  <div class="card">
+    <h2>Checklist interactive</h2>
+    <label class="check"><input type="checkbox"> Politique IA publique décrivant l'usage de l'IA sur le site</label>
+    <label class="check"><input type="checkbox"> Règles explicites par bot IA dans <code>robots.txt</code> (GPTBot, ClaudeBot, PerplexityBot, etc.)</label>
+    <label class="check"><input type="checkbox"> Fichier <code>/.well-known/tdmrep.json</code> pour l'opt-out TDM (UE)</label>
+    <label class="check"><input type="checkbox"> Fichier <code>llms.txt</code> ou métadonnées lisibles par les moteurs IA</label>
+    <label class="check"><input type="checkbox"> En-têtes HTTP de sécurité et politique IA (<code>HSTS</code>, <code>X-Robots-Tag</code>, <code>CSP</code>)</label>
+    <label class="check"><input type="checkbox"> Manifeste signé <code>/.well-known/trustglyph.json</code> + ancrage DNS TXT</label>
+    <p class="muted" style="margin-top:10px;">Note : cette checklist est un outil technique d'aide à la préparation, pas un avis juridique.</p>
+  </div>
 
-    <div class="glass-card compliance-banner" style="margin:2rem 0">
-      <h2 style="font-size:1.4rem">3 steps to comply with TrustGlyph</h2>
-      <ol style="color:var(--text-secondary);line-height:1.8">
-        <li>Publish the manifest at <code>/.well-known/trustglyph.json</code>.</li>
-        <li>Add explicit AI bot rules in <code>robots.txt</code>.</li>
-        <li>Anchor the domain via DNS TXT to reach Tier T2 and unlock exportable compliance reports on Business.</li>
-      </ol>
-      <a href="/#scan" class="btn btn-primary">Scan your domain now →</a>
+  <div class="card">
+    <h2>Vérifier votre site en 3 secondes</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+      <a href="/#scan" class="btn">Auditer mon domaine gratuitement</a>
+      <a href="/tools/generator" class="btn-sec">Générer mes fichiers IA</a>
     </div>
   </div>
-</main>
-<footer class="site-footer">
-  <div class="container footer-bottom" style="border:0;margin:0;padding:0">
-    <span>© 2026 TrustGlyph · MIT Protocol</span>
-    <a href="/sitemap.xml">Sitemap</a> · <a href="/docs">Docs</a> · <a href="/security">Security</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/contact">Contact</a>
+
+  <div class="muted" style="text-align:center;margin-top:20px;">
+    © 2026 TrustGlyph · MIT Protocol · <a href="/docs">Docs</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
   </div>
-</footer>
-<script>
-(function(){
-  const key = "trustglyph_art50_checklist";
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch {}
-  document.querySelectorAll("#checklist input").forEach(inp => {
-    if (saved[inp.id]) inp.checked = true;
-    inp.addEventListener("change", () => {
-      saved[inp.id] = inp.checked;
-      try { localStorage.setItem(key, JSON.stringify(saved)); } catch {}
-    });
-  });
-})();
-</script>
+</div>
 </body>
 </html>`;
-  return new Response(html, { headers: { "content-type": "text/html;charset=UTF-8" } });
+
+  return new Response(html, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+      "X-Content-Type-Options": "nosniff"
+    }
+  });
 }
