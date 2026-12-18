@@ -1,4 +1,4 @@
-// TrustGlyph Scanner v0.2.1 — Credible Grade (A+ to F) + Real AI Standards + WAF-safe
+// TrustGlyph Scanner v1.0.1 — Credible Grade (A+ to F) + Real AI Standards + WAF-safe
 import { validateDomain } from "./security.js";
 
 const AI_BOTS = [

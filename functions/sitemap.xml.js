@@ -10,7 +10,7 @@ export async function onRequestGet(context) {
 
   const staticPaths = [
     "/", "/docs", "/security", "/terms", "/privacy", "/contact",
-    "/tools/generator", "/leaderboard", "/pricing", "/reports/state-of-ai-2026", "/compliance/eu-ai-act-article-50"
+    "/tools/generator", "/leaderboard", "/status", "/pricing", "/reports/state-of-ai-2026", "/compliance/eu-ai-act-article-50"
   ];
   staticPaths.forEach((p) => urls.push({ loc: `${origin}${p}`, priority: "0.9" }));
 

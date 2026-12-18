@@ -91,7 +91,7 @@ export async function onRequestGet(context) {
 <body>
 <div class="wrap">
   <header class="topbar">
-    <a href="/" class="brand">${LOGO_SVG}<span>TrustGlyph</span><span class="ver-badge">v0.1</span></a>
+    <a href="/" class="brand">${LOGO_SVG}<span>TrustGlyph</span><span class="ver-badge">v1.0</span></a>
     <a href="/" class="menu-btn" aria-label="Accueil">☰</a>
   </header>
 
@@ -120,7 +120,7 @@ export async function onRequestGet(context) {
   </div>
 
   <div class="muted" style="text-align:center;margin-top:20px;">
-    © 2026 TrustGlyph · MIT Protocol · <a href="/docs">Docs</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
+    © 2026 TrustGlyph · Protocol v1.0 · MIT · <a href="/docs">Docs</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
   </div>
 </div>
 </body>

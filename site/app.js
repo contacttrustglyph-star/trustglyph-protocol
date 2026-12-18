@@ -308,7 +308,7 @@
   });
 })();
 
-/* --- TrustGlyph Early Access Waitlist CTA (v0.1.2) --- */
+/* --- TrustGlyph Production Waitlist CTA (v0.1.2) --- */
 (function () {
   if (typeof window === 'undefined') return;
   if (!window.location.pathname.startsWith('/scan/')) return;
@@ -319,7 +319,7 @@
   box.id = 'tg-waitlist-box';
   box.style.cssText = 'max-width:860px;margin:32px auto;padding:24px;border-radius:16px;background:rgba(11,31,58,.88);border:1px solid rgba(0,212,170,.35);color:#F5F7FA;font-family:system-ui,sans-serif;';
   box.innerHTML = `
-    <h3 style="margin:0 0 8px;font-size:1.25rem;">Passer en T2 vérifié (Early Access)</h3>
+    <h3 style="margin:0 0 8px;font-size:1.25rem;">Passer en T2 vérifié (Production)</h3>
     <p style="margin:0 0 16px;color:#9BA8BB;font-size:.95rem;">Le paiement ouvre très bientôt. Réservez votre vérification DNS + badge <strong>Verified by TrustGlyph</strong> pour <strong>${domain}</strong>.</p>
     <form id="tg-waitlist-form" style="display:flex;gap:10px;flex-wrap:wrap;">
       <input id="tg-waitlist-email" type="email" required placeholder="vous@entreprise.com" style="flex:1;min-width:220px;padding:12px 14px;border-radius:10px;border:1px solid #1e3a5f;background:#050814;color:#F5F7FA;"/>

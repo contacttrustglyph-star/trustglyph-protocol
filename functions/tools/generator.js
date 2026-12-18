@@ -53,7 +53,7 @@ function htmlPage() {
     <a href="/" class="brand">
       ${LOGO_SVG}
       <span>TrustGlyph</span>
-      <span class="ver-badge">v0.1</span>
+      <span class="ver-badge">v1.0</span>
     </a>
     <a href="/" class="menu-btn" aria-label="Accueil">☰</a>
   </header>

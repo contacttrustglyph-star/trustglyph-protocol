@@ -1,6 +1,6 @@
 {
   "protocol": "TrustGlyph",
-  "version": "0.2",
+  "version": "1.0",
   "domain": "trustglyph-scan.pages.dev",
   "tier": "T1",
   "ai_policy": {

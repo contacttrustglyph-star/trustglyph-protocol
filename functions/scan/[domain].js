@@ -268,7 +268,7 @@ export async function onRequestGet(context) {
     <a href="/" class="brand">
       ${LOGO_SVG}
       <span>TrustGlyph</span>
-      <span class="ver-badge">v0.1</span>
+      <span class="ver-badge">v1.0</span>
     </a>
     <a href="/" class="menu-btn" aria-label="Accueil">☰</a>
   </header>
@@ -299,7 +299,7 @@ export async function onRequestGet(context) {
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <a href="/tools/generator?domain=${domain}" class="btn">Générer mes fichiers IA</a>
-      <a href="/pricing" class="btn-sec" id="tg-plan-btn">Voir les plans (Early Access)</a>
+      <a href="/pricing" class="btn-sec" id="tg-plan-btn">Activer la vérification T2</a>
       <a href="/#scan" class="btn-sec">Scanner un autre domaine</a>
     </div>
   </div>
