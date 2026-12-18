@@ -1,3 +1,8 @@
+const LOGO_SVG = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z" stroke="#00D4AA" stroke-width="1.8" fill="rgba(0,212,170,0.12)"/>
+  <path d="M8.5 12.3l2.3 2.3 4.7-4.7" stroke="#3BE8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
 function htmlPage() {
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -6,29 +11,52 @@ function htmlPage() {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Générateur gratuit robots.txt IA + tdmrep.json + llms.txt | TrustGlyph</title>
 <meta name="description" content="Générez en 1 clic votre robots.txt anti-IA (GPTBot, ClaudeBot, PerplexityBot...), votre fichier tdmrep.json (opt-out UE) et votre manifeste TrustGlyph. Gratuit, sans inscription.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
+  :root {
+    --bg:#050814; --bg2:#0B1F3A; --accent:#00D4AA; --accent2:#3BE8FF;
+    --text:#F5F7FA; --muted:#9BA8BB;
+    --card:rgba(11,31,58,0.62); --border:rgba(0,212,170,0.18);
+  }
   *{box-sizing:border-box}
-  body{margin:0;background:#050814;color:#F5F7FA;font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.5}
-  a{color:#3BE8FF;text-decoration:none}
-  .wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}
-  .card{background:rgba(11,31,58,.85);border:1px solid #1e3a5f;border-radius:16px;padding:20px;margin-bottom:18px}
-  input[type=text]{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #1e3a5f;background:#050814;color:#F5F7FA;font-size:15px}
-  .btn{display:inline-block;padding:11px 18px;border-radius:10px;background:linear-gradient(90deg,#00D4AA,#3BE8FF);color:#050814;font-weight:800;border:0;cursor:pointer;font-size:14px}
-  .btn-sec{display:inline-block;padding:9px 14px;border-radius:10px;background:#0B1F3A;color:#F5F7FA;border:1px solid #1e3a5f;font-weight:700;cursor:pointer;font-size:13px}
-  textarea{width:100%;min-height:110px;background:#050814;color:#F5F7FA;border:1px solid #1e3a5f;border-radius:10px;padding:10px;font-family:monospace;font-size:12px}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(60% 40% at 50% 0%, rgba(0,212,170,0.16), transparent 70%),
+      radial-gradient(40% 30% at 85% 15%, rgba(59,232,255,0.10), transparent 70%),
+      var(--bg);
+    color:var(--text);
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    line-height:1.55;min-height:100vh;
+  }
+  a{color:var(--accent2);text-decoration:none}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 64px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 0 22px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--text)}
+  .ver-badge{font-size:11px;font-weight:700;color:var(--accent);background:rgba(0,212,170,0.12);border:1px solid rgba(0,212,170,0.35);padding:2px 8px;border-radius:999px}
+  .menu-btn{width:42px;height:42px;border-radius:12px;background:rgba(11,31,58,0.75);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;color:var(--text);font-size:20px;text-decoration:none}
+  .card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:20px;padding:22px;margin-bottom:18px;box-shadow:0 18px 50px rgba(0,0,0,0.35)}
+  input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.10);background:rgba(5,8,20,0.9);color:var(--text);font-size:15px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:14px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#050814;font-weight:800;border:0;cursor:pointer;font-size:15px;box-shadow:0 8px 24px rgba(0,212,170,0.25)}
+  .btn-sec{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:12px;background:rgba(11,31,58,0.75);color:var(--text);border:1px solid rgba(255,255,255,0.10);font-weight:700;cursor:pointer;font-size:13px}
+  textarea{width:100%;min-height:110px;background:rgba(5,8,20,0.9);color:var(--text);border:1px solid rgba(255,255,255,0.10);border-radius:12px;padding:10px;font-family:ui-monospace,monospace;font-size:12px}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-  label.chk{display:flex;align-items:center;gap:8px;background:#050814;border:1px solid #1e3a5f;padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer}
+  label.chk{display:flex;align-items:center;gap:8px;background:rgba(5,8,20,0.9);border:1px solid rgba(255,255,255,0.08);padding:8px 10px;border-radius:10px;font-size:13px;cursor:pointer}
   h2{margin:0 0 8px;font-size:17px}
-  .muted{color:#9BA8BB;font-size:13px}
+  .muted{color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
-    <a href="/" style="font-weight:800;color:#F5F7FA;font-size:18px;">🛡️ TrustGlyph</a>
-    <a href="/" class="btn-sec">Accueil</a>
-  </div>
+  <header class="topbar">
+    <a href="/" class="brand">
+      ${LOGO_SVG}
+      <span>TrustGlyph</span>
+      <span class="ver-badge">v0.1</span>
+    </a>
+    <a href="/" class="menu-btn" aria-label="Accueil">☰</a>
+  </header>
 
   <div class="card">
     <h1 style="margin:0 0 8px;font-size:24px;">Générateur gratuit de protection IA pour votre site</h1>
@@ -76,7 +104,7 @@ function htmlPage() {
     </div>
   </div>
 
-  <div class="card" style="border-color:#00D4AA">
+  <div class="card" style="border-color:rgba(0,212,170,0.45)">
     <h2>6. Affichez votre badge sur votre site</h2>
     <p class="muted">Une fois vos fichiers déployés, relancez l'audit pour obtenir votre note A+→F et collez le badge dans votre pied de page.</p>
     <textarea id="out-badge" readonly></textarea>
@@ -91,33 +119,19 @@ function htmlPage() {
 <script>
 (function(){
   var BOTS = [
-    ["GPTBot", true],
-    ["ChatGPT-User", true],
-    ["OAI-SearchBot", true],
-    ["ClaudeBot", true],
-    ["Claude-Web", true],
-    ["PerplexityBot", true],
-    ["Google-Extended", true],
-    ["CCBot", true],
-    ["Bytespider", true],
-    ["Applebot-Extended", true],
-    ["Meta-ExternalAgent", true],
-    ["Amazonbot", true],
-    ["MistralAI-User", true],
-    ["Diffbot", true],
-    ["DuckAssistBot", true]
+    ["GPTBot", true],["ChatGPT-User", true],["OAI-SearchBot", true],
+    ["ClaudeBot", true],["Claude-Web", true],["PerplexityBot", true],
+    ["Google-Extended", true],["CCBot", true],["Bytespider", true],
+    ["Applebot-Extended", true],["Meta-ExternalAgent", true],["Amazonbot", true],
+    ["MistralAI-User", true],["Diffbot", true],["DuckAssistBot", true]
   ];
-
   var grid = document.getElementById("bots-grid");
   BOTS.forEach(function(b){
     var lbl = document.createElement("label");
     lbl.className = "chk";
     var cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.checked = b[1];
-    cb.dataset.bot = b[0];
-    lbl.appendChild(cb);
-    lbl.appendChild(document.createTextNode(b[0]));
+    cb.type = "checkbox"; cb.checked = b[1]; cb.dataset.bot = b[0];
+    lbl.appendChild(cb); lbl.appendChild(document.createTextNode(b[0]));
     grid.appendChild(lbl);
   });
 
@@ -127,11 +141,9 @@ function htmlPage() {
 
   function generate() {
     var domain = cleanDomain(document.getElementById("domain").value) || "example.com";
-    var blocked = [];
-    var allowed = [];
+    var blocked = [], allowed = [];
     document.querySelectorAll("#bots-grid input[type=checkbox]").forEach(function(cb){
-      if (cb.checked) blocked.push(cb.dataset.bot);
-      else allowed.push(cb.dataset.bot);
+      if (cb.checked) blocked.push(cb.dataset.bot); else allowed.push(cb.dataset.bot);
     });
 
     var robots = "# Generated & audited by TrustGlyph\\n" +
@@ -143,62 +155,39 @@ function htmlPage() {
       "\\nSitemap: https://" + domain + "/sitemap.xml\\n";
     document.getElementById("out-robots").value = robots;
 
-    var tdm = JSON.stringify({
-      version: "1.0",
-      tdm_reservation: true,
-      domain: domain,
-      ai_training: "disallowed",
-      ai_inference: "allowed_with_attribution",
-      updated_at: new Date().toISOString().slice(0,10),
-      contact: "contact@" + domain
+    document.getElementById("out-tdm").value = JSON.stringify({
+      version: "1.0", tdm_reservation: true, domain: domain,
+      ai_training: "disallowed", ai_inference: "allowed_with_attribution",
+      updated_at: new Date().toISOString().slice(0,10), contact: "contact@" + domain
     }, null, 2);
-    document.getElementById("out-tdm").value = tdm;
 
-    var llms = "# llms.txt — " + domain + "\\n\\n" +
+    document.getElementById("out-llms").value =
+      "# llms.txt — " + domain + "\\n\\n" +
       "> Ce site déclare sa politique IA et ses conditions d'utilisation par les moteurs IA.\\n\\n" +
-      "## Politique IA\\n" +
-      "- Entraînement IA : interdit sauf autorisation écrite.\\n" +
-      "- Recherche / inférence : autorisée avec attribution et lien vers la source.\\n" +
+      "## Politique IA\\n- Entraînement IA : interdit sauf autorisation écrite.\\n" +
+      "- Recherche / inférence : autorisée avec attribution.\\n" +
       "- Provenance : contenu éditorial humain sauf mention contraire.\\n\\n" +
-      "## Pages principales\\n" +
-      "- Accueil : https://" + domain + "/\\n" +
+      "## Pages principales\\n- Accueil : https://" + domain + "/\\n" +
       "- Politique IA : https://" + domain + "/ai-policy\\n" +
       "- Contact : mailto:contact@" + domain + "\\n";
-    document.getElementById("out-llms").value = llms;
 
-    var manifest = JSON.stringify({
-      protocol: "TrustGlyph",
-      version: "0.2",
-      domain: domain,
-      tier: "T1",
-      ai_policy: {
-        training_allowed: blocked.length === 0,
-        inference_allowed: true,
-        article50_disclosure: true
-      },
-      content_provenance: {
-        human_authored: true,
-        ai_generated: false,
-        ai_assisted: true
-      },
-      verification: {
-        dns_txt_record: "trustglyph-verification=<VOTRE_CLE_A_AJOUTER_EN_DNS>"
-      }
+    document.getElementById("out-manifest").value = JSON.stringify({
+      protocol: "TrustGlyph", version: "0.2", domain: domain, tier: "T1",
+      ai_policy: { training_allowed: blocked.length === 0, inference_allowed: true, article50_disclosure: true },
+      content_provenance: { human_authored: true, ai_generated: false, ai_assisted: true },
+      verification: { dns_txt_record: "trustglyph-verification=<VOTRE_CLE_A_AJOUTER_EN_DNS>" }
     }, null, 2);
-    document.getElementById("out-manifest").value = manifest;
 
-    var badge = '<a href="https://trustglyph-scan.pages.dev/scan/' + domain + '" target="_blank" rel="noopener">' +
+    document.getElementById("out-badge").value =
+      '<a href="https://trustglyph-scan.pages.dev/scan/' + domain + '" target="_blank" rel="noopener">' +
       '<img src="https://trustglyph-scan.pages.dev/badge.svg?domain=' + domain + '&tier=T1&score=65&grade=B&status=no_training" ' +
       'alt="TrustGlyph AI Policy — ' + domain + '" height="28"></a>';
-    document.getElementById("out-badge").value = badge;
 
-    var link = document.getElementById("audit-link");
-    link.href = "/scan/" + encodeURIComponent(domain) + "?refresh=1";
+    document.getElementById("audit-link").href = "/scan/" + encodeURIComponent(domain) + "?refresh=1";
   }
 
   document.getElementById("gen-btn").addEventListener("click", generate);
   document.getElementById("domain").addEventListener("input", generate);
-
   document.querySelectorAll("[data-copy]").forEach(function(btn){
     btn.addEventListener("click", function(){
       var ta = document.getElementById(btn.dataset.copy);
@@ -209,10 +198,9 @@ function htmlPage() {
         var old = btn.textContent;
         btn.textContent = "✅ Copié !";
         setTimeout(function(){ btn.textContent = old; }, 2000);
-      } catch (e) {}
+      } catch(e){}
     });
   });
-
   generate();
 })();
 </script>

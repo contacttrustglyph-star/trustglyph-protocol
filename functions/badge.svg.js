@@ -1,10 +1,7 @@
 function escXml(s) {
   return String(s == null ? "" : s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
 
 function scoreToGrade(score) {
@@ -17,47 +14,52 @@ function scoreToGrade(score) {
 }
 
 function colorFor(grade) {
-  if (grade === "A+" || grade === "A") return "#10B981";
-  if (grade === "B") return "#3B82F6";
-  if (grade === "C") return "#F59E0B";
-  if (grade === "D" || grade === "F") return "#EF4444";
+  if (grade === "A+" || grade === "A") return "#00D4AA";
+  if (grade === "B") return "#3BE8FF";
+  if (grade === "C") return "#F5B942";
+  if (grade === "D" || grade === "F") return "#FF5C77";
   return "#6B7280";
 }
 
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const domain = (url.searchParams.get("domain") || "example.com").slice(0, 80);
-  const scoreRaw = parseInt(url.searchParams.get("score") || "0", 10) || 0;
-  const score = Math.max(0, Math.min(100, scoreRaw));
+  const score = Math.max(0, Math.min(100, parseInt(url.searchParams.get("score") || "0", 10) || 0));
   const grade = url.searchParams.get("grade") || scoreToGrade(score);
   const tier = url.searchParams.get("tier") || "T0";
   const statusParam = url.searchParams.get("status") || "";
 
-  let rightLabel = "";
+  let rightLabel = `AI POLICY · ${grade}`;
   if (statusParam === "no_training") rightLabel = `NO TRAINING · ${grade}`;
   else if (statusParam === "open") rightLabel = `AI OPEN · ${grade}`;
   else if (tier === "T2" || tier === "T3") rightLabel = `VERIFIED · ${grade}`;
-  else rightLabel = `AI POLICY · ${grade}`;
 
   const rightColor = colorFor(grade);
   const safeDomain = escXml(domain);
   const safeLabel = escXml(rightLabel);
   const safeGrade = escXml(grade);
-  const leftText = "TRUSTGLYPH";
-  const widthLeft = 92;
+
+  // Même bouclier vectoriel que la landing et /scan
+  const shield = `<g transform="translate(7,6)">
+    <path d="M8 1L2.5 3.2v4c0 3.5 2.3 6.5 5.5 7.3 3.2-.8 5.5-3.8 5.5-7.3v-4L8 1z" fill="rgba(0,212,170,0.18)" stroke="#00D4AA" stroke-width="1.2"/>
+    <path d="M5.6 7.8l1.6 1.6 3.2-3.2" fill="none" stroke="#3BE8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>`;
+
+  const widthLeft = 104;
   const widthRight = 148;
   const totalWidth = widthLeft + widthRight;
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${totalWidth}" height="28" viewBox="0 0 ${totalWidth} 28" role="img" aria-label="TrustGlyph: ${safeDomain} — ${safeLabel}">
   <title>TrustGlyph: ${safeDomain} — ${safeLabel} (${score}/100)</title>
   <desc>Badge TrustGlyph pour ${safeDomain} : note ${safeGrade}, score ${score}/100, tier ${escXml(tier)}.</desc>
-  <clipPath id="r"><rect width="${totalWidth}" height="28" rx="4"/></clipPath>
+  <clipPath id="r"><rect width="${totalWidth}" height="28" rx="5"/></clipPath>
   <g clip-path="url(#r)">
     <rect width="${widthLeft}" height="28" fill="#050814"/>
     <rect x="${widthLeft}" width="${widthRight}" height="28" fill="${rightColor}"/>
-    <rect x="${widthLeft}" width="1" height="28" fill="#0B1F3A" opacity="0.5"/>
+    <rect x="${widthLeft}" width="1" height="28" fill="#0B1F3A" opacity="0.6"/>
   </g>
-  <text x="8" y="18" fill="#F5F7FA" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" font-weight="800" letter-spacing="0.04em">🛡️ ${leftText}</text>
+  ${shield}
+  <text x="31" y="18" fill="#F5F7FA" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="9.5" font-weight="800" letter-spacing="0.03em">TRUSTGLYPH</text>
   <text x="${widthLeft + widthRight / 2}" y="18" text-anchor="middle" fill="#050814" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" font-weight="800">${safeLabel}</text>
 </svg>`;
 
