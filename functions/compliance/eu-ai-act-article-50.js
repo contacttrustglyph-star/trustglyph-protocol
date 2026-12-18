@@ -24,12 +24,12 @@ export async function onRequestGet() {
   .menu-btn{width:42px;height:42px;border-radius:12px;background:rgba(11,31,58,0.75);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;color:var(--text);font-size:20px;text-decoration:none}
   .card{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:20px;padding:22px;margin-bottom:18px;box-shadow:0 18px 50px rgba(0,0,0,0.35)}
   h1{margin:0 0 10px;font-size:26px}
-  h2{margin:0 0 10px;font-size:18px}
+  h2{margin:0 0 12px;font-size:18px}
   .muted{color:var(--muted);font-size:14px}
-  .check{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;font-size:14px;cursor:pointer}
-  .check input{margin-top:4px;flex-shrink:0;accent-color:#00D4AA;width:16px;height:16px}
-  .check span{flex:1;line-height:1.5}
-  code{background:rgba(5,8,20,0.9);border:1px solid rgba(255,255,255,0.10);padding:2px 6px;border-radius:6px;font-family:ui-monospace,monospace;font-size:12px;color:#3BE8FF}
+  .check{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;font-size:15px;line-height:1.5;cursor:pointer}
+  .check input{margin:4px 0 0 0;flex:0 0 16px;width:16px;height:16px;accent-color:#00D4AA}
+  .check-text{flex:1;min-width:0;display:block;word-break:normal;overflow-wrap:break-word}
+  .code{display:inline;background:rgba(5,8,20,0.9);border:1px solid rgba(255,255,255,0.10);padding:1px 6px;border-radius:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#3BE8FF;white-space:normal}
   .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:14px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#050814;font-weight:800;border:0;cursor:pointer;font-size:15px}
   .btn-sec{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:12px;background:rgba(11,31,58,0.75);color:var(--text);border:1px solid rgba(255,255,255,0.10);font-weight:700;font-size:14px}
 </style>
@@ -48,12 +48,12 @@ export async function onRequestGet() {
 
   <div class="card">
     <h2>Checklist interactive</h2>
-    <label class="check"><input type="checkbox"><span>Politique IA publique décrivant l'usage de l'IA sur le site</span></label>
-    <label class="check"><input type="checkbox"><span>Règles explicites par bot IA dans <code>robots.txt</code> (GPTBot, ClaudeBot, PerplexityBot, etc.)</span></label>
-    <label class="check"><input type="checkbox"><span>Fichier <code>/.well-known/tdmrep.json</code> pour l'opt-out TDM (UE)</span></label>
-    <label class="check"><input type="checkbox"><span>Fichier <code>llms.txt</code> ou métadonnées lisibles par les moteurs IA</span></label>
-    <label class="check"><input type="checkbox"><span>En-têtes HTTP de sécurité et politique IA (<code>HSTS</code>, <code>X-Robots-Tag</code>, <code>CSP</code>)</span></label>
-    <label class="check"><input type="checkbox"><span>Manifeste signé <code>/.well-known/trustglyph.json</code> + ancrage DNS TXT</span></label>
+    <label class="check"><input type="checkbox"><span class="check-text">Politique IA publique décrivant l'usage de l'IA sur le site</span></label>
+    <label class="check"><input type="checkbox"><span class="check-text">Règles explicites par bot IA dans <span class="code">robots.txt</span> (GPTBot, ClaudeBot, PerplexityBot, etc.)</span></label>
+    <label class="check"><input type="checkbox"><span class="check-text">Fichier <span class="code">/.well-known/tdmrep.json</span> pour l'opt-out TDM (UE)</span></label>
+    <label class="check"><input type="checkbox"><span class="check-text">Fichier <span class="code">llms.txt</span> ou métadonnées lisibles par les moteurs IA</span></label>
+    <label class="check"><input type="checkbox"><span class="check-text">En-têtes HTTP de sécurité et politique IA (<span class="code">HSTS</span>, <span class="code">X-Robots-Tag</span>, <span class="code">CSP</span>)</span></label>
+    <label class="check"><input type="checkbox"><span class="check-text">Manifeste signé <span class="code">/.well-known/trustglyph.json</span> + ancrage DNS TXT</span></label>
     <p class="muted" style="margin-top:12px;">Note : cette checklist est un outil technique d'aide à la préparation, pas un avis juridique.</p>
   </div>
 
