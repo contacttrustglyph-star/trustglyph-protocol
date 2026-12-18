@@ -2,7 +2,7 @@ import { runScan } from "../_lib/scanner.js";
 
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
-  const secret = url.searchParams.get("secret");
+  const secret = (url.searchParams.get("secret") || ((context && context.request && context.request.headers && context.request.headers.get("Authorization")) || "").replace(/^Bearer\s+/i, ""));
 
   if (!context.env.CRON_SECRET || secret !== context.env.CRON_SECRET) {
     return Response.json({ error: "unauthorized" }, { status: 401 });

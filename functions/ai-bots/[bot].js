@@ -22,11 +22,9 @@ function esc(s) {
 
 export async function onRequestGet(context) {
   const slug = String(context.params.bot || "").toLowerCase();
-  const bot = BOTS[slug] || {
-    name: slug, owner: "Inconnu", agent: slug, purpose: "Robot IA"
-  };
-
+  const bot = BOTS[slug] || { name: slug, owner: "Inconnu", agent: slug, purpose: "Robot IA" };
   const title = `${bot.name} (${bot.agent}) — Bloquer ou autoriser dans robots.txt | TrustGlyph`;
+
   const html = `<!DOCTYPE html>
 <html lang="fr">
 <head>
