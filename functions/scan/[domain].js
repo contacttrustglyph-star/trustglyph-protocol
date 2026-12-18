@@ -299,6 +299,7 @@ export async function onRequestGet(context) {
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <a href="/tools/generator?domain=${domain}" class="btn">Générer mes fichiers IA</a>
+      <a href="/pricing" class="btn-sec" id="tg-plan-btn">Voir les plans (Early Access)</a>
       <a href="/#scan" class="btn-sec">Scanner un autre domaine</a>
     </div>
   </div>
