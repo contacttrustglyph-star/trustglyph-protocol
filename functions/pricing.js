@@ -136,6 +136,34 @@ export async function onRequestGet() {
 })();
 </script>
 
+
+<script>
+/* TG_POLAR_REDIRECT */
+(function(){
+  var links = { pro: "#", business: "#", enterprise: "#" };
+  // Les vrais liens Polar seront injectés ici la semaine prochaine (ou modifiés directement)
+  document.querySelectorAll("[data-plan]").forEach(function(btn){
+    btn.addEventListener("click", async function(e){
+      var plan = btn.getAttribute("data-plan");
+      var inputId = btn.getAttribute("data-input");
+      var input = document.getElementById(inputId);
+      var email = (input && input.value || "").trim();
+      if (!email) return;
+      // 1) Toujours enregistrer le lead en D1 (fallback si paiement pas encore actif)
+      try {
+        await fetch("/api/lead", { method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({ email: email, plan: plan }) });
+      } catch (err) {}
+      // 2) Si l'URL Polar est prête, rediriger
+      var url = links[plan];
+      if (url && url !== "#") {
+        window.location.href = url + (url.includes("?") ? "&" : "?") + "customer_email=" + encodeURIComponent(email);
+      }
+    });
+  });
+})();
+</script>
+
 </body>
 </html>`;
   return new Response(html, {
