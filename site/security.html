@@ -1,10 +1,57 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Security &amp; Trust Methodology — TrustGlyph</title><meta name="description" content="TrustGlyph 5-signal trust score methodology (0-100), T0-T3 tiers, DNS verification and security disclosures."><link rel="canonical" href="https://trustglyph-scan.pages.dev/security"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"></head><body>
-<header class="site-header"><div class="container nav-inner"><a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z" stroke="#00D4AA" stroke-width="1.8" fill="rgba(0,212,170,0.12)"/><path d="M8.5 12.3l2.3 2.3 4.7-4.7" stroke="#3BE8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>TrustGlyph</span><span class="ver-badge">v0.1</span></a><a href="/#scan" class="btn btn-primary btn-sm">Scan Free</a></div></header>
-<main class="section" style="padding-top:2.5rem"><div class="container" style="max-width:820px">
-<span class="eyebrow">Security &amp; methodology</span><h1 style="font-size:clamp(1.8rem,4vw,2.8rem)">How the Trust Score works</h1>
-<div class="glass-card card-pad"><h2>5 weighted signals (0–100)</h2><ul class="feature-list"><li><strong>Manifest (30)</strong> — valid <code>/.well-known/trustglyph.json</code></li><li><strong>DNS (20)</strong> — verified TXT anchor</li><li><strong>AI robots rules (20)</strong> — explicit rules for GPTBot, ClaudeBot, PerplexityBot and others</li><li><strong>HTTPS + security headers (15)</strong> — HSTS, nosniff, X-Frame-Options, CSP, Referrer-Policy</li><li><strong>Article 50 metadata (15)</strong> — machine-readable AI disclosure signals</li></ul></div>
-<div class="glass-card card-pad"><h2>Tiers</h2><p class="lead"><strong>T0</strong> absent · <strong>T1</strong> self-declared · <strong>T2</strong> manifest + DNS verified · <strong>T3</strong> enterprise verified.</p></div>
-<div class="glass-card card-pad"><h2>Responsible disclosure</h2><p class="lead">Report a security issue to <a href="mailto:contact.trustglyph@gmail.com">contact.trustglyph@gmail.com</a>. We do not use invasive tracking or sell personal data.</p></div>
-</div></main>
-<footer class="site-footer"><div class="container footer-bottom" style="border:0;margin:0;padding:0"><span>© 2026 TrustGlyph · MIT Protocol</span><span><a href="/docs">Docs</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/contact">Contact</a></span></div></footer>
-</body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Méthodologie & Trust Score v0.2 — TrustGlyph</title>
+<meta name="description" content="Méthodologie du score TrustGlyph v0.2 : 4 piliers (crawl IA, standards UE/IA, sécurité, signature DNS), note A+ à F, 15 bots IA suivis.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav-inner">
+    <a class="brand" href="/">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z" stroke="#00D4AA" stroke-width="1.8" fill="rgba(0,212,170,0.12)"/><path d="M8.5 12.3l2.3 2.3 4.7-4.7" stroke="#3BE8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>TrustGlyph</span><span class="ver-badge">v0.1</span>
+    </a>
+    <a class="btn btn-primary" href="/#scan">Scan Free</a>
+  </div>
+</header>
+
+<main class="container" style="padding:36px 16px 64px;max-width:860px;margin:0 auto;">
+  <div class="pill" style="margin-bottom:12px;">Security &amp; methodology · v0.2</div>
+  <h1>How the Trust Score v0.2 works</h1>
+  <p class="muted">TrustGlyph évalue chaque domaine sur 4 piliers pondérés (0–100) et attribue une note <strong>A+ à F</strong>, séparée d’un statut d’identité (T0–T3).</p>
+
+  <div class="card glass" style="margin-top:20px;">
+    <h2>4 piliers pondérés (0–100)</h2>
+    <ul>
+      <li><strong>1. Contrôle du crawl IA (35 pts)</strong> — <code>robots.txt</code> présent (10), règles explicites pour ≥ 3 bots majeurs (15), ≥ 8 bots majeurs (10). 15 bots suivis.</li>
+      <li><strong>2. Standards UE &amp; IA (25 pts)</strong> — <code>tdmrep.json</code> / en-tête TDM (10), <code>llms.txt</code> / <code>X-Robots-Tag</code> / <code>Content-Usage</code> (10), métadonnées Article 50 (5).</li>
+      <li><strong>3. Sécurité transport (15 pts)</strong> — HTTPS joignable (5), headers HSTS, nosniff, X-Frame/CSP, Referrer-Policy (10).</li>
+      <li><strong>4. Identité &amp; signature (25 pts)</strong> — manifeste TrustGlyph valide (10), ancrage DNS TXT vérifié (15).</li>
+    </ul>
+  </div>
+
+  <div class="card glass" style="margin-top:18px;">
+    <h2>Barème A+ → F</h2>
+    <p><strong>A+</strong> 90–100 · <strong>A</strong> 80–89 · <strong>B</strong> 65–79 · <strong>C</strong> 50–64 · <strong>D</strong> 30–49 · <strong>F</strong> 0–29</p>
+    <h2 style="margin-top:18px;">Tiers d’identité</h2>
+    <p><strong>T0</strong> absent · <strong>T1</strong> manifeste auto-déclaré · <strong>T2</strong> manifeste + DNS vérifié · <strong>T3</strong> enterprise vérifié.</p>
+  </div>
+
+  <div class="card glass" style="margin-top:18px;">
+    <h2>Responsible disclosure</h2>
+    <p>Report a security issue to <a href="mailto:contact.trustglyph@gmail.com">contact.trustglyph@gmail.com</a>. We do not use invasive tracking or sell personal data.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-bottom">
+    <span>© 2026 TrustGlyph · MIT Protocol</span>
+    <span><a href="/docs">Docs</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/contact">Contact</a></span>
+  </div>
+</footer>
+</body>
+</html>
