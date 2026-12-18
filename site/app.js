@@ -1,12 +1,6 @@
 (() => {
   "use strict";
 
-  const CHECKOUT_LINKS = {
-    pro: "#",
-    business: "#",
-    enterprise: "#"
-  };
-
   const AI_BOTS = [
     "GPTBot", "ChatGPT-User", "ClaudeBot", "Claude-Web",
     "PerplexityBot", "Google-Extended", "CCBot", "Bytespider",
@@ -362,3 +356,19 @@
 
 /* TrustGlyph v0.1 links */
 window.TG_LINKS = Object.assign(window.TG_LINKS || {}, { pricing: "/pricing", report: "/reports/state-of-ai-2026", leaderboard: "/leaderboard" });
+
+/* ===== TrustGlyph CHECKOUT_LINKS (à remplir après création Polar) ===== */
+window.CHECKOUT_LINKS = window.CHECKOUT_LINKS || {
+  pro: "#",
+  business: "#",
+  enterprise: "#"
+};
+
+window.TG_goToCheckout = function(plan) {
+  var url = (window.CHECKOUT_LINKS && window.CHECKOUT_LINKS[plan]) || "#";
+  if (!url || url === "#") {
+    window.location.href = "/pricing?plan=" + encodeURIComponent(plan);
+    return;
+  }
+  window.location.href = url;
+};
