@@ -385,5 +385,25 @@
   </footer>
 
   <script src="/app.js" defer></script>
+
+<div id="tg-stats-bar" style="max-width:920px;margin:14px auto 0;padding:14px 18px;border-radius:14px;background:rgba(11,31,58,0.62);border:1px solid rgba(0,212,170,0.25);display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:13px;color:#9BA8BB;">
+  <span>Aujourd’hui : <b id="tg-today" style="color:#3BE8FF;">—</b> sites scannés</span>
+  <span>·</span>
+  <span>Total : <b id="tg-total" style="color:#3BE8FF;">—</b></span>
+  <span>·</span>
+  <span>Moyenne : <b id="tg-avg" style="color:#3BE8FF;">—</b>/100</span>
+  <span>·</span>
+  <span>Bloquent les IA : <b id="tg-blocked" style="color:#3BE8FF;">—</b></span>
+</div>
+<script>
+fetch('/api/stats-daily').then(r=>r.json()).then(d=>{
+  var g=id=>document.getElementById(id);
+  if(g('tg-today')) g('tg-today').textContent=d.today_scanned||0;
+  if(g('tg-total')) g('tg-total').textContent=d.total_scanned||0;
+  if(g('tg-avg')) g('tg-avg').textContent=d.avg_score||0;
+  if(g('tg-blocked')) g('tg-blocked').textContent=d.sites_blocking_ai||0;
+}).catch(()=>{});
+</script>
+
 </body>
 </html>
