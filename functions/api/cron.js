@@ -52,3 +52,6 @@ export async function onRequestGet(context) {
     return Response.json({ error: e.message }, { status: 500 });
   }
 }
+
+
+export const onRequestPost = onRequestGet;
