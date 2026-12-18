@@ -17,8 +17,12 @@ export async function onRequestGet(context) {
       ).first();
       avgScore = Math.round((avg && avg.a) || 0);
 
+      // Compte les sites qui bloquent explicitement les bots IA OU qui bloquent via WAF/robots
       const b = await context.env.DB.prepare(
-        "SELECT COUNT(*) as c FROM scans WHERE json_extract(report_json, '$.blocked_bots_count') > 0"
+        `SELECT COUNT(*) as c FROM scans
+         WHERE json_extract(report_json, '$.blocked_bots_count') > 0
+            OR json_extract(report_json, '$.waf_blocked') = 1
+            OR json_extract(report_json, '$.robots_blocked') = 1`
       ).first();
       blocked = (b && b.c) || 0;
 
