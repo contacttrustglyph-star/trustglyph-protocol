@@ -1,4 +1,4 @@
-// TrustGlyph Scanner v0.2 — Credible Grade (A+ to F) + Real AI Standards
+// TrustGlyph Scanner v0.2.1 — Credible Grade (A+ to F) + Real AI Standards + WAF-safe
 import { validateDomain } from "./security.js";
 
 const AI_BOTS = [
@@ -9,11 +9,22 @@ const AI_BOTS = [
   "Amazonbot", "MistralAI-User", "Diffbot", "DuckAssistBot"
 ];
 
+const DEFAULT_HEADERS = {
+  "User-Agent": "TrustGlyphBot/0.2 (+https://trustglyph-scan.pages.dev/bot)",
+  "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "en-US,en;q=0.9,fr;q=0.8"
+};
+
 async function fetchWithTimeout(url, options = {}, ms = 4500) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms);
   try {
-    return await fetch(url, { ...options, signal: ctrl.signal, redirect: "follow" });
+    return await fetch(url, {
+      ...options,
+      headers: { ...DEFAULT_HEADERS, ...(options.headers || {}) },
+      signal: ctrl.signal,
+      redirect: "follow"
+    });
   } finally {
     clearTimeout(timer);
   }
@@ -31,9 +42,7 @@ function extractDnsTxt(dnsJson) {
   const out = [];
   const answers = (dnsJson && dnsJson.Answer) || [];
   for (const ans of answers) {
-    if (ans && typeof ans.data === "string") {
-      out.push(ans.data.replace(/^"|"$/g, ""));
-    }
+    if (ans && typeof ans.data === "string") out.push(ans.data.replace(/^"|"$/g, ""));
   }
   return out;
 }
@@ -60,7 +69,7 @@ async function lookupDnsTxt(domain) {
         const match = records.find((r) => r.includes("trustglyph") || r.includes("v=TG2"));
         if (match) return { record: match, name };
       }
-    } catch { /* fallback */ }
+    } catch {}
   }
   return { record: null, name: null };
 }
@@ -150,6 +159,7 @@ export async function runScan(rawDomain, env = {}) {
 
   const robotsText = robotsVal ? await safeText(robotsVal, 128 * 1024) : "";
   const robotsPresent = !!(robotsVal && robotsVal.ok && robotsText.length > 0);
+  const robotsBlocked = !!(robotsVal && [401, 403, 429].includes(robotsVal.status));
   const { rules: aiRules, explicitCount, allowsTrustGlyph } = parseRobots(robotsText);
 
   let tdmrepPresent = false;
@@ -167,7 +177,10 @@ export async function runScan(rawDomain, env = {}) {
     }
   } catch {}
 
-  const httpsReachable = !!(headVal && headVal.ok);
+  const httpStatus = headVal ? headVal.status : 0;
+  const httpsReachable = !!headVal; // Toute réponse HTTP (y compris 403/401/429) = TLS + serveur joignable
+  const wafBlocked = !!(headVal && [401, 403, 429].includes(headVal.status));
+
   const headers = headVal ? headVal.headers : new Headers();
   const headerChecks = {
     hsts: !!headers.get("strict-transport-security"),
@@ -183,23 +196,27 @@ export async function runScan(rawDomain, env = {}) {
   const dnsVerified = !!(dnsRecord && (manifestValid || dnsRecord.includes("trustglyph")));
   const article50Ready = !!(manifest && manifest.ai_policy && manifest.ai_policy.article50_disclosure);
 
-  // Nouveau score crédible 0–100
+  // --- 4 PILLARS ---
+  // 1. Crawl AI control (35)
   let pCrawl = 0;
   if (robotsPresent) pCrawl += 10;
   if (explicitCount >= 3) pCrawl += 15;
   else if (explicitCount >= 1) pCrawl += 7;
   if (explicitCount >= 8) pCrawl += 10;
+  if (!robotsPresent && (robotsBlocked || wafBlocked)) pCrawl += 8; // Protection WAF/anti-bot active
 
+  // 2. EU & AI standards (25)
   let pStandards = 0;
   if (tdmrepPresent || tdmHeader) pStandards += 10;
   if (llmsTxtPresent || headers.get("x-robots-tag") || headers.get("content-usage")) pStandards += 10;
   if (article50Ready || (manifest && manifest.ai_policy)) pStandards += 5;
 
+  // 3. Transport security (15)
   let pSecurity = 0;
   if (httpsReachable) pSecurity += 5;
-  pSecurity += Math.min(10, securityHeadersCount * 2.5);
-  pSecurity = Math.round(pSecurity);
+  pSecurity += Math.min(10, Math.round(securityHeadersCount * 2.5));
 
+  // 4. Identity & signature (25)
   let pIdentity = 0;
   if (manifestValid) pIdentity += 10;
   if (dnsVerified) pIdentity += 15;
@@ -217,8 +234,13 @@ export async function runScan(rawDomain, env = {}) {
   const allowedCount = Object.values(aiRules).filter((v) => v === "allowed").length;
 
   let verdict = `${domain} does not declare any machine-readable AI policy yet.`;
-  if (blockedCount >= 3) verdict = `${domain} blocks ${blockedCount}/15 tracked AI bots and has grade ${grade}.`;
-  else if (allowedCount >= 3) verdict = `${domain} allows ${allowedCount}/15 AI bots to crawl content (grade ${grade}).`;
+  if (wafBlocked && !robotsPresent) {
+    verdict = `${domain} protects its content with WAF / anti-bot (HTTP ${httpStatus}) — grade ${grade}.`;
+  } else if (blockedCount >= 3) {
+    verdict = `${domain} blocks ${blockedCount}/15 tracked AI bots and has grade ${grade}.`;
+  } else if (allowedCount >= 3) {
+    verdict = `${domain} allows ${allowedCount}/15 AI bots to crawl content (grade ${grade}).`;
+  }
 
   const scannedAt = new Date().toISOString();
 
@@ -228,6 +250,8 @@ export async function runScan(rawDomain, env = {}) {
     grade,
     tier,
     verdict,
+    http_status: httpStatus,
+    waf_blocked: wafBlocked,
     manifest_present: manifestPresent,
     manifest_valid: manifestValid,
     manifest_tier: manifestTier,
@@ -243,6 +267,7 @@ export async function runScan(rawDomain, env = {}) {
     security_headers: headerChecks,
     ai_rules: aiRules,
     robots_present: robotsPresent,
+    robots_blocked: robotsBlocked,
     allows_trustglyph: allowsTrustGlyph,
     blocked_bots_count: blockedCount,
     allowed_bots_count: allowedCount,
@@ -293,15 +318,9 @@ export async function runScan(rawDomain, env = {}) {
            updated_at = excluded.updated_at`
       )
         .bind(
-          domain,
-          score,
-          tier,
-          manifestPresent ? 1 : 0,
-          dnsVerified ? 1 : 0,
-          article50Ready ? 1 : 0,
-          JSON.stringify(aiRules),
-          JSON.stringify(report),
-          scannedAt
+          domain, score, tier,
+          manifestPresent ? 1 : 0, dnsVerified ? 1 : 0, article50Ready ? 1 : 0,
+          JSON.stringify(aiRules), JSON.stringify(report), scannedAt
         )
         .run();
     } catch (e) {
