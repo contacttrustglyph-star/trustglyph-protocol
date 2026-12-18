@@ -119,6 +119,23 @@ export async function onRequestGet() {
   });
 })();
 </script>
+
+<script>
+/* TG_PLAN_PRESELECT */
+(function(){
+  var qs = new URLSearchParams(location.search);
+  var plan = (qs.get("plan") || "").toLowerCase();
+  if (!plan) return;
+  var input = document.getElementById("email-" + plan);
+  if (input) {
+    input.scrollIntoView({ behavior: "smooth", block: "center" });
+    input.focus();
+    input.style.borderColor = "#00D4AA";
+    input.style.boxShadow = "0 0 0 3px rgba(0,212,170,0.25)";
+  }
+})();
+</script>
+
 </body>
 </html>`;
   return new Response(html, {
