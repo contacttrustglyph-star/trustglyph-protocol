@@ -1,0 +1,19 @@
+# llms.txt — TrustGlyph
+
+> TrustGlyph is an open protocol (MIT) and free scanner for AI crawler policies, content provenance manifests, DNS anchoring, and EU AI Act Article 50 readiness.
+
+## AI Policy
+- Model training: disallowed without written permission.
+- Search / inference: allowed with attribution and link to source.
+- Provenance: human-authored editorial content unless stated otherwise.
+
+## Core pages
+- Home: https://trustglyph-scan.pages.dev/
+- Generator: https://trustglyph-scan.pages.dev/tools/generator
+- Leaderboard: https://trustglyph-scan.pages.dev/leaderboard
+- EU AI Act Article 50 checklist: https://trustglyph-scan.pages.dev/compliance/eu-ai-act-article-50
+- Docs: https://trustglyph-scan.pages.dev/docs
+- Manifest: https://trustglyph-scan.pages.dev/.well-known/trustglyph.json
+
+## Contact
+- mailto:contact.trustglyph@gmail.com

@@ -1,4 +1,4 @@
-name: TrustGlyph Auto Monitor
+name: TrustGlyph Monitor
 
 on:
   schedule:
@@ -9,6 +9,14 @@ jobs:
   monitor:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger cron endpoint
+      - name: Trigger TrustGlyph cron (Bearer auth)
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          curl -sS -f "https://trustglyph-scan.pages.dev/api/cron?secret=${{ secrets.CRON_SECRET }}" || echo "cron call failed"
+          if [ -z "$CRON_SECRET" ]; then
+            echo "CRON_SECRET missing"; exit 1
+          fi
+          curl -fsS -X POST "https://trustglyph-scan.pages.dev/api/cron" \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "Content-Type: application/json" \
+            -d '{}'

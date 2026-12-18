@@ -1,0 +1,9 @@
+{
+  "version": "1.0",
+  "tdm_reservation": true,
+  "domain": "trustglyph-scan.pages.dev",
+  "ai_training": "disallowed",
+  "ai_inference": "allowed_with_attribution",
+  "updated_at": "2026-12-18",
+  "contact": "contact.trustglyph@gmail.com"
+}

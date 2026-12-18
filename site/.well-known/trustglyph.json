@@ -1,22 +1,19 @@
 {
   "protocol": "TrustGlyph",
-  "version": "0.1",
+  "version": "0.2",
   "domain": "trustglyph-scan.pages.dev",
-  "tier": "T2",
-  "enterprise_verified": false,
+  "tier": "T1",
   "ai_policy": {
     "training_allowed": false,
     "inference_allowed": true,
     "article50_disclosure": true
   },
   "content_provenance": {
-    "human_authored": false,
+    "human_authored": true,
     "ai_generated": false,
     "ai_assisted": true
   },
   "verification": {
-    "dns_txt_record": "trustglyph-verification=<ED25519_PUBLIC_KEY>",
-    "manifest_url": "https://trustglyph-scan.pages.dev/.well-known/trustglyph.json",
-    "signature_algorithm": "Ed25519"
+    "dns_txt_record": "trustglyph-verification=<ADD_DNS_TXT_FOR_T2>"
   }
 }
