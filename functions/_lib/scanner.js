@@ -1,163 +1,266 @@
+// TrustGlyph Scanner v0.2 — Credible Grade (A+ to F) + Real AI Standards
+import { validateDomain } from "./security.js";
+
 const AI_BOTS = [
-  "GPTBot", "ChatGPT-User", "ClaudeBot", "Claude-Web",
-  "PerplexityBot", "Google-Extended", "CCBot", "Bytespider",
-  "Applebot-Extended", "Meta-ExternalAgent"
+  "GPTBot", "ChatGPT-User", "OAI-SearchBot",
+  "ClaudeBot", "Claude-Web", "PerplexityBot",
+  "Google-Extended", "CCBot", "Bytespider",
+  "Applebot-Extended", "Meta-ExternalAgent",
+  "Amazonbot", "MistralAI-User", "Diffbot", "DuckAssistBot"
 ];
 
-function cleanDomain(input) {
-  if (!input) return null;
-  let d = String(input).trim().toLowerCase();
-  d = d.replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/:\d+$/, "");
-  if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)) return null;
-  return d;
-}
-
 async function fetchWithTimeout(url, options = {}, ms = 4500) {
-  const c = new AbortController();
-  const t = setTimeout(() => c.abort(), ms);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
   try {
-    return await fetch(url, { ...options, signal: c.signal });
-  } catch {
-    return null;
+    return await fetch(url, { ...options, signal: ctrl.signal, redirect: "follow" });
   } finally {
-    clearTimeout(t);
+    clearTimeout(timer);
   }
 }
 
-export function parseRobots(robotsText) {
-  const result = {};
-  for (const bot of AI_BOTS) {
-    if (!robotsText) {
-      result[bot] = "unspecified";
-      continue;
-    }
-    const esc = bot.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const match = robotsText.match(new RegExp(`User-agent:\\s*${esc}[\\s\\S]*?(?=\\nUser-agent:|$)`, "i"));
-    if (!match) {
-      result[bot] = "unspecified";
-      continue;
-    }
-    result[bot] = /Disallow:\s*\/\s*(\n|$)/i.test(match[0]) ? "blocked" : "allowed";
-  }
-  return result;
+async function safeText(res, maxBytes = 512 * 1024) {
+  if (!res || !res.ok) return "";
+  const len = parseInt(res.headers.get("content-length") || "0", 10);
+  if (len > maxBytes) return "";
+  const txt = await res.text();
+  return txt.length > maxBytes ? txt.slice(0, maxBytes) : txt;
 }
 
-function extractDnsTxt(dnsJson, domain) {
-  const answers = dnsJson?.Answer || [];
+function extractDnsTxt(dnsJson) {
+  const out = [];
+  const answers = (dnsJson && dnsJson.Answer) || [];
   for (const ans of answers) {
-    const raw = String(ans.data || "").replace(/^"|"$/g, "");
-    const lower = raw.toLowerCase();
-    if (lower.includes("trustglyph-verification=") || lower.startsWith("_trustglyph=")) {
-      return raw;
+    if (ans && typeof ans.data === "string") {
+      out.push(ans.data.replace(/^"|"$/g, ""));
     }
   }
-  return null;
+  return out;
 }
 
-export async function runScan(rawDomain, env) {
-  const domain = cleanDomain(rawDomain);
-  if (!domain) throw new Error("Invalid domain format. Use e.g. example.com");
+async function lookupDnsTxt(domain) {
+  const candidates = [`_trustglyph.${domain}`, domain];
+  for (const name of candidates) {
+    try {
+      let res = await fetchWithTimeout(
+        `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=TXT`,
+        { headers: { accept: "application/dns-json" } },
+        3000
+      );
+      if (!res.ok) {
+        res = await fetchWithTimeout(
+          `https://dns.google/resolve?name=${encodeURIComponent(name)}&type=TXT`,
+          {},
+          3000
+        );
+      }
+      if (res.ok) {
+        const json = await res.json();
+        const records = extractDnsTxt(json);
+        const match = records.find((r) => r.includes("trustglyph") || r.includes("v=TG2"));
+        if (match) return { record: match, name };
+      }
+    } catch { /* fallback */ }
+  }
+  return { record: null, name: null };
+}
 
-  const [robotsRes, manifestRes, homeRes, dnsMainRes, dnsUnderRes] = await Promise.all([
-    fetchWithTimeout(`https://${domain}/robots.txt`),
-    fetchWithTimeout(`https://${domain}/.well-known/trustglyph.json`),
-    fetchWithTimeout(`https://${domain}/`),
-    fetchWithTimeout(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=TXT`, {
-      headers: { accept: "application/dns-json" }
-    }),
-    fetchWithTimeout(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent("_trustglyph." + domain)}&type=TXT`, {
-      headers: { accept: "application/dns-json" }
-    })
+function parseRobots(robotsTxt) {
+  const rules = {};
+  AI_BOTS.forEach((b) => (rules[b] = "unspecified"));
+  if (!robotsTxt) return { rules, explicitCount: 0, allowsTrustGlyph: false };
+
+  const lines = robotsTxt.split(/\r?\n/);
+  let currentAgents = [];
+  let inRules = false;
+
+  for (const raw of lines) {
+    const line = raw.replace(/#.*$/, "").trim();
+    if (!line) continue;
+    const [k, ...rest] = line.split(":");
+    const key = (k || "").trim().toLowerCase();
+    const val = rest.join(":").trim();
+
+    if (key === "user-agent") {
+      if (inRules) { currentAgents = []; inRules = false; }
+      currentAgents.push(val);
+    } else if (key === "allow" || key === "disallow") {
+      inRules = true;
+      for (const ag of currentAgents) {
+        const lowerAg = ag.toLowerCase();
+        for (const bot of AI_BOTS) {
+          if (lowerAg === bot.toLowerCase() || lowerAg === "*") {
+            if (key === "disallow" && val) rules[bot] = "blocked";
+            else if (key === "allow" && rules[bot] === "unspecified") rules[bot] = "allowed";
+          }
+        }
+      }
+    }
+  }
+
+  const explicitCount = AI_BOTS.filter((b) => rules[b] !== "unspecified").length;
+  const allowsTrustGlyph = /trustglyph/i.test(robotsTxt);
+  return { rules, explicitCount, allowsTrustGlyph };
+}
+
+function scoreToGrade(score) {
+  if (score >= 90) return "A+";
+  if (score >= 80) return "A";
+  if (score >= 65) return "B";
+  if (score >= 50) return "C";
+  if (score >= 30) return "D";
+  return "F";
+}
+
+export async function runScan(rawDomain, env = {}) {
+  const domain = validateDomain(rawDomain);
+  if (!domain) throw new Error("Invalid domain");
+
+  const base = `https://${domain}`;
+
+  const [manifestRes, robotsRes, tdmRes, llmsRes, headRes, dnsRes] = await Promise.allSettled([
+    fetchWithTimeout(`${base}/.well-known/trustglyph.json`, {}, 4000),
+    fetchWithTimeout(`${base}/robots.txt`, {}, 4000),
+    fetchWithTimeout(`${base}/.well-known/tdmrep.json`, {}, 4000),
+    fetchWithTimeout(`${base}/llms.txt`, {}, 4000),
+    fetchWithTimeout(base, { method: "GET" }, 4000),
+    lookupDnsTxt(domain)
   ]);
 
-  const robotsText = robotsRes && robotsRes.ok ? await robotsRes.text() : "";
-  const aiRules = parseRobots(robotsText);
+  const manifestVal = manifestRes.status === "fulfilled" ? manifestRes.value : null;
+  const robotsVal = robotsRes.status === "fulfilled" ? robotsRes.value : null;
+  const tdmVal = tdmRes.status === "fulfilled" ? tdmRes.value : null;
+  const llmsVal = llmsRes.status === "fulfilled" ? llmsRes.value : null;
+  const headVal = headRes.status === "fulfilled" ? headRes.value : null;
+  const dnsVal = dnsRes.status === "fulfilled" ? dnsRes.value : { record: null };
 
   let manifest = null;
+  let manifestPresent = false;
+  let manifestTier = null;
   let manifestValid = false;
-  if (manifestRes && manifestRes.ok) {
+
+  if (manifestVal && manifestVal.ok) {
+    manifestPresent = true;
     try {
-      manifest = await manifestRes.json();
-      manifestValid = manifest && manifest.protocol === "TrustGlyph";
-    } catch {}
+      manifest = JSON.parse(await safeText(manifestVal, 64 * 1024));
+      manifestValid = !!(manifest && (manifest.protocol === "TrustGlyph" || manifest.version));
+      manifestTier = manifest && manifest.tier ? manifest.tier : "T1";
+    } catch { manifestValid = false; }
   }
 
-  let dnsVerified = false;
-  let dnsRecordValue = null;
+  const robotsText = robotsVal ? await safeText(robotsVal, 128 * 1024) : "";
+  const robotsPresent = !!(robotsVal && robotsVal.ok && robotsText.length > 0);
+  const { rules: aiRules, explicitCount, allowsTrustGlyph } = parseRobots(robotsText);
+
+  let tdmrepPresent = false;
+  let llmsTxtPresent = false;
   try {
-    const mainJson = dnsMainRes && dnsMainRes.ok ? await dnsMainRes.json() : null;
-    dnsRecordValue = extractDnsTxt(mainJson, domain);
+    if (tdmVal && tdmVal.ok) {
+      const j = JSON.parse(await safeText(tdmVal, 64 * 1024));
+      tdmrepPresent = !!(j && (j.version || j.tdm_reservation || j.policy));
+    }
   } catch {}
-  if (!dnsRecordValue) {
-    try {
-      const underJson = dnsUnderRes && dnsUnderRes.ok ? await dnsUnderRes.json() : null;
-      dnsRecordValue = extractDnsTxt(underJson, domain);
-    } catch {}
-  }
-  dnsVerified = Boolean(dnsRecordValue);
+  try {
+    if (llmsVal && llmsVal.ok) {
+      const t = await safeText(llmsVal, 64 * 1024);
+      llmsTxtPresent = t.trim().length > 10;
+    }
+  } catch {}
 
-  let article50Ready = false;
-  let c2paHint = false;
-  let securityHeadersCount = 0;
-  let httpsReachable = false;
+  const httpsReachable = !!(headVal && headVal.ok);
+  const headers = headVal ? headVal.headers : new Headers();
+  const headerChecks = {
+    hsts: !!headers.get("strict-transport-security"),
+    nosniff: (headers.get("x-content-type-options") || "").toLowerCase().includes("nosniff"),
+    frame: !!(headers.get("x-frame-options") || (headers.get("content-security-policy") || "").includes("frame-ancestors")),
+    referrer: !!headers.get("referrer-policy"),
+    csp: !!headers.get("content-security-policy")
+  };
+  const securityHeadersCount = Object.values(headerChecks).filter(Boolean).length;
+  const tdmHeader = !!(headers.get("tdm-reservation") || (headers.get("x-robots-tag") || "").toLowerCase().includes("noai") || headers.get("content-usage"));
 
-  if (homeRes && homeRes.ok) {
-    httpsReachable = true;
-    const html = (await homeRes.text()).slice(0, 150000);
-    const h = homeRes.headers;
-    c2paHint = Boolean(h.get("c2pa") || h.get("x-c2pa")) || /c2pa|content-credentials/i.test(html);
-    article50Ready =
-      /ai-generated|ai-disclosure|article-50|article50/i.test(html) ||
-      Boolean(manifest?.ai_policy?.article50_disclosure);
-    if (h.get("x-content-type-options")) securityHeadersCount++;
-    if (h.get("x-frame-options")) securityHeadersCount++;
-    if (h.get("strict-transport-security")) securityHeadersCount++;
-    if (h.get("content-security-policy")) securityHeadersCount++;
-    if (h.get("referrer-policy")) securityHeadersCount++;
-  } else if (manifest?.ai_policy?.article50_disclosure) {
-    article50Ready = true;
-  }
+  const dnsRecord = (dnsVal && dnsVal.record) || null;
+  const dnsVerified = !!(dnsRecord && (manifestValid || dnsRecord.includes("trustglyph")));
+  const article50Ready = !!(manifest && manifest.ai_policy && manifest.ai_policy.article50_disclosure);
 
-  const configuredBots = Object.values(aiRules).filter(v => v !== "unspecified").length;
+  // Nouveau score crédible 0–100
+  let pCrawl = 0;
+  if (robotsPresent) pCrawl += 10;
+  if (explicitCount >= 3) pCrawl += 15;
+  else if (explicitCount >= 1) pCrawl += 7;
+  if (explicitCount >= 8) pCrawl += 10;
 
-  // 5 weighted signals (total 100)
-  const manifestPts = manifestValid ? 30 : 0;
-  const dnsPts = dnsVerified ? 20 : 0;
-  const robotsPts = configuredBots > 0 ? 20 : 0;
-  const securityPts = httpsReachable ? (securityHeadersCount >= 2 ? 15 : 5) : 0;
-  const articlePts = article50Ready ? 15 : 0;
+  let pStandards = 0;
+  if (tdmrepPresent || tdmHeader) pStandards += 10;
+  if (llmsTxtPresent || headers.get("x-robots-tag") || headers.get("content-usage")) pStandards += 10;
+  if (article50Ready || (manifest && manifest.ai_policy)) pStandards += 5;
 
-  const score = Math.min(100, manifestPts + dnsPts + robotsPts + securityPts + articlePts);
+  let pSecurity = 0;
+  if (httpsReachable) pSecurity += 5;
+  pSecurity += Math.min(10, securityHeadersCount * 2.5);
+  pSecurity = Math.round(pSecurity);
 
+  let pIdentity = 0;
+  if (manifestValid) pIdentity += 10;
+  if (dnsVerified) pIdentity += 15;
+
+  const score = Math.max(0, Math.min(100, Math.round(pCrawl + pStandards + pSecurity + pIdentity)));
+  const grade = scoreToGrade(score);
+
+  const enterpriseVerified = !!(manifest && manifest.enterprise_verified === true);
   let tier = "T0";
-  const isEnterprise = Boolean(manifest?.enterprise_verified === true || manifest?.tier === "T3");
-  if (manifestValid && dnsVerified && isEnterprise) tier = "T3";
+  if (manifestValid && dnsVerified && enterpriseVerified) tier = "T3";
   else if (manifestValid && dnsVerified) tier = "T2";
-  else if (manifestValid || article50Ready || configuredBots > 0) tier = "T1";
+  else if (manifestValid) tier = "T1";
+
+  const blockedCount = Object.values(aiRules).filter((v) => v === "blocked").length;
+  const allowedCount = Object.values(aiRules).filter((v) => v === "allowed").length;
+
+  let verdict = `${domain} does not declare any machine-readable AI policy yet.`;
+  if (blockedCount >= 3) verdict = `${domain} blocks ${blockedCount}/15 tracked AI bots and has grade ${grade}.`;
+  else if (allowedCount >= 3) verdict = `${domain} allows ${allowedCount}/15 AI bots to crawl content (grade ${grade}).`;
+
+  const scannedAt = new Date().toISOString();
 
   const report = {
     domain,
     score,
+    grade,
     tier,
-    manifest_present: manifestValid,
-    manifest_tier: manifest?.tier || null,
-    enterprise_verified: isEnterprise,
+    verdict,
+    manifest_present: manifestPresent,
+    manifest_valid: manifestValid,
+    manifest_tier: manifestTier,
+    enterprise_verified: enterpriseVerified,
     dns_verified: dnsVerified,
-    dns_record: dnsRecordValue,
+    dns_record: dnsRecord,
     article50_ready: article50Ready,
-    c2pa_hint: c2paHint,
+    tdmrep_present: tdmrepPresent,
+    llms_txt_present: llmsTxtPresent,
+    csp_hint: headerChecks.csp,
     https_reachable: httpsReachable,
     security_headers_count: securityHeadersCount,
+    security_headers: headerChecks,
     ai_rules: aiRules,
-    robots_present: Boolean(robotsText),
+    robots_present: robotsPresent,
+    allows_trustglyph: allowsTrustGlyph,
+    blocked_bots_count: blockedCount,
+    allowed_bots_count: allowedCount,
     signals: {
-      manifest: manifestPts,
-      dns: dnsPts,
-      robots: robotsPts,
-      security: securityPts,
-      article50: articlePts
+      manifest: manifestValid ? 10 : 0,
+      dns: dnsVerified ? 15 : 0,
+      robots: pCrawl,
+      security: pSecurity,
+      article50: pStandards,
+      identity: pIdentity
     },
-    scanned_at: new Date().toISOString()
+    pillars: {
+      crawl_ai_control: pCrawl,
+      eu_ai_standards: pStandards,
+      transport_security: pSecurity,
+      identity_signature: pIdentity
+    },
+    scanned_at: scannedAt
   };
 
   if (env && env.DB) {
@@ -178,31 +281,31 @@ export async function runScan(rawDomain, env) {
 
       await env.DB.prepare(
         `INSERT INTO scans (domain, score, tier, manifest_present, dns_verified, article50_ready, ai_rules_json, report_json, updated_at)
-         VALUES (?,?,?,?,?,?,?,?,?)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(domain) DO UPDATE SET
-           score=excluded.score,
-           tier=excluded.tier,
-           manifest_present=excluded.manifest_present,
-           dns_verified=excluded.dns_verified,
-           article50_ready=excluded.article50_ready,
-           ai_rules_json=excluded.ai_rules_json,
-           report_json=excluded.report_json,
-           updated_at=excluded.updated_at`
+           score = excluded.score,
+           tier = excluded.tier,
+           manifest_present = excluded.manifest_present,
+           dns_verified = excluded.dns_verified,
+           article50_ready = excluded.article50_ready,
+           ai_rules_json = excluded.ai_rules_json,
+           report_json = excluded.report_json,
+           updated_at = excluded.updated_at`
       )
         .bind(
-          report.domain,
-          report.score,
-          report.tier,
-          report.manifest_present ? 1 : 0,
-          report.dns_verified ? 1 : 0,
-          report.article50_ready ? 1 : 0,
-          JSON.stringify(report.ai_rules),
+          domain,
+          score,
+          tier,
+          manifestPresent ? 1 : 0,
+          dnsVerified ? 1 : 0,
+          article50Ready ? 1 : 0,
+          JSON.stringify(aiRules),
           JSON.stringify(report),
-          report.scanned_at
+          scannedAt
         )
         .run();
     } catch (e) {
-      console.error("D1:", e.message);
+      console.error("[scanner] D1 persist error:", e && e.message ? e.message : e);
     }
   }
 
