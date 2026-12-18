@@ -308,7 +308,7 @@
   });
 })();
 
-/* --- TrustGlyph Production Waitlist CTA (v0.1.2) --- */
+/* --- TrustGlyph Production Waitlist CTA (v1.0.2) --- */
 (function () {
   if (typeof window === 'undefined') return;
   if (!window.location.pathname.startsWith('/scan/')) return;
@@ -320,7 +320,7 @@
   box.style.cssText = 'max-width:860px;margin:32px auto;padding:24px;border-radius:16px;background:rgba(11,31,58,.88);border:1px solid rgba(0,212,170,.35);color:#F5F7FA;font-family:system-ui,sans-serif;';
   box.innerHTML = `
     <h3 style="margin:0 0 8px;font-size:1.25rem;">Passer en T2 vérifié (Production)</h3>
-    <p style="margin:0 0 16px;color:#9BA8BB;font-size:.95rem;">Le paiement ouvre très bientôt. Réservez votre vérification DNS + badge <strong>Verified by TrustGlyph</strong> pour <strong>${domain}</strong>.</p>
+    <p style="margin:0 0 16px;color:#9BA8BB;font-size:.95rem;">Le paiement ouvre très disponible. Réservez votre vérification DNS + badge <strong>Verified by TrustGlyph</strong> pour <strong>${domain}</strong>.</p>
     <form id="tg-waitlist-form" style="display:flex;gap:10px;flex-wrap:wrap;">
       <input id="tg-waitlist-email" type="email" required placeholder="vous@entreprise.com" style="flex:1;min-width:220px;padding:12px 14px;border-radius:10px;border:1px solid #1e3a5f;background:#050814;color:#F5F7FA;"/>
       <button type="submit" style="padding:12px 18px;border-radius:10px;border:0;background:linear-gradient(90deg,#00D4AA,#3BE8FF);color:#050814;font-weight:700;cursor:pointer;">Réserver ma place T2</button>
@@ -354,7 +354,7 @@
   });
 })();
 
-/* TrustGlyph v0.1 links */
+/* TrustGlyph v1.0 links */
 window.TG_LINKS = Object.assign(window.TG_LINKS || {}, { pricing: "/pricing", report: "/reports/state-of-ai-2026", leaderboard: "/leaderboard" });
 
 /* ===== TrustGlyph CHECKOUT_LINKS (à remplir après création Polar) ===== */
