@@ -359,3 +359,6 @@
     }
   });
 })();
+
+/* TrustGlyph v0.1 links */
+window.TG_LINKS = Object.assign(window.TG_LINKS || {}, { pricing: "/pricing", report: "/reports/state-of-ai-2026", leaderboard: "/leaderboard" });
