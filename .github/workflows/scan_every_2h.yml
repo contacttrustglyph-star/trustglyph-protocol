@@ -17,20 +17,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download Tranco top 1M (cached)
+      - name: Download Tranco top 1M
         run: |
           if [ ! -f top-1m.csv ]; then
             curl -fsSL "https://tranco-list.eu/top-1m.csv.zip" -o tranco.zip
             unzip -q tranco.zip
           fi
+          test -f top-1m.csv && echo "top-1m.csv OK" || { echo "top-1m.csv manquant"; exit 1; }
 
-      - name: Compute slice (rotation automatique)
+      - name: Compute slice (sans zéro initial -> pas d'octal)
         id: slice
         run: |
-          # Compteur rotatif persistant via cache GitHub
-          HOUR=$(date -u +%H)
-          DAY=$(date -u +%j)
-          SLICE=$(( (10#$DAY * 12 + 10#$HOUR / 2) * 400 ))
+          DAY=$(date -u +%j | sed 's/^0*//')   # 001 -> 1, 008 -> 8
+          HOUR=$(date -u +%H | sed 's/^0*//')  # 08 -> 8, 09 -> 9
+          SLICE=$(( (DAY * 12 + HOUR / 2) * 400 ))
           COUNT=${{ github.event.inputs.count || 400 }}
           echo "start=$SLICE" >> $GITHUB_OUTPUT
           echo "count=$COUNT" >> $GITHUB_OUTPUT

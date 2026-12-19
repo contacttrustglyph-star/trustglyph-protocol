@@ -1,0 +1,50 @@
+name: TrustGlyph Weekly Scan
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "Start index in Tranco (default 0)"
+        required: false
+        default: "0"
+      count:
+        description: "How many domains to scan (default 200)"
+        required: false
+        default: "200"
+
+jobs:
+  weekly-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Tranco top 1M
+        run: |
+          if [ ! -f top-1m.csv ]; then
+            curl -fsSL "https://tranco-list.eu/top-1m.csv.zip" -o tranco.zip
+            unzip -q tranco.zip
+          fi
+          test -f top-1m.csv && echo "top-1m.csv OK" || { echo "top-1m.csv manquant"; exit 1; }
+
+      - name: Compute weekly slice (sans zéro initial)
+        id: slice
+        run: |
+          WEEK=$(date -u +%V | sed 's/^0*//')  # 08 -> 8
+          START=$(( (WEEK * 200) % 1000000 ))
+          COUNT=${{ github.event.inputs.count || 200 }}
+          if [ "${{ github.event.inputs.start }}" != "" ]; then
+            START=${{ github.event.inputs.start }}
+          fi
+          echo "start=$START" >> $GITHUB_OUTPUT
+          echo "count=$COUNT" >> $GITHUB_OUTPUT
+          echo "Semaine $WEEK → scan index $START (+$COUNT)"
+
+      - name: Run Node batch scanner
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          TG_BASE: "https://trustglyph-scan.pages.dev"
+        run: |
+          node scripts/batch_scan_tranco.mjs "${{ steps.slice.outputs.start }}" "${{ steps.slice.outputs.count }}"
