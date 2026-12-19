@@ -17,32 +17,55 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download domain list (with fallbacks)
+      - name: Download domain list (multi-source, WAF-safe)
         run: |
-          set -e
-          rm -f top-1m.csv *.csv tranco.zip 2>/dev/null || true
-          URLS=(
-            "https://tranco-list.eu/top-1m.csv.zip"
-            "https://s3-us-west-1.amazonaws.com/umbrella-static/top-1m.csv.zip"
-          )
+          rm -f top-1m.csv *.csv tranco.zip tranco.csv.gz 2>/dev/null || true
+          UA="Mozilla/5.0 (compatible; TrustGlyphBot/1.0; +https://trustglyph-scan.pages.dev/bot)"
           OK=0
-          for u in "${URLS[@]}"; do
-            echo "Tentative: $u"
-            if curl -fsSL --max-time 40 "$u" -o tranco.zip; then
-              unzip -o -q tranco.zip || continue
-              CSV=$(ls -1 *.csv 2>/dev/null | head -n 1)
-              if [ -n "$CSV" ]; then
+
+          # 1) Tranco officiel
+          echo "→ Tranco officiel..."
+          if curl -fSL --retry 3 --retry-delay 2 --max-time 45 -A "$UA" "https://tranco-list.eu/top-1m.csv.zip" -o tranco.zip; then
+            if unzip -o -q tranco.zip && ls -1 *.csv >/dev/null 2>&1; then
+              CSV=$(ls -1 *.csv | head -n 1)
+              [ "$CSV" != "top-1m.csv" ] && mv "$CSV" top-1m.csv
+              OK=1
+            fi
+          fi
+
+          # 2) Miroir GitHub (tranco.csv.gz)
+          if [ "$OK" != "1" ]; then
+            echo "→ Miroir GitHub..."
+            if curl -fSL --retry 3 --max-time 45 -A "$UA" "https://raw.githubusercontent.com/rix4uni/top-1m-domains/master/tranco.csv.gz" -o tranco.csv.gz; then
+              gunzip -c tranco.csv.gz > top-1m.csv 2>/dev/null || true
+              [ -s top-1m.csv ] && OK=1
+            fi
+          fi
+
+          # 3) Cisco Umbrella
+          if [ "$OK" != "1" ]; then
+            echo "→ Cisco Umbrella..."
+            if curl -fSL --retry 3 --max-time 45 -A "$UA" "https://s3-us-west-1.amazonaws.com/umbrella-static/top-1m.csv.zip" -o tranco.zip; then
+              if unzip -o -q tranco.zip && ls -1 *.csv >/dev/null 2>&1; then
+                CSV=$(ls -1 *.csv | head -n 1)
                 [ "$CSV" != "top-1m.csv" ] && mv "$CSV" top-1m.csv
                 OK=1
-                break
               fi
             fi
-          done
-          if [ "$OK" != "1" ]; then
-            echo "Fallback Majestic Million..."
-            curl -fsSL --max-time 40 "https://downloads.majestic.com/majestic_million.csv" -o top-1m.csv
           fi
-          test -f top-1m.csv && wc -l top-1m.csv
+
+          # 4) Majestic Million
+          if [ "$OK" != "1" ]; then
+            echo "→ Majestic Million..."
+            curl -fSL --retry 2 --max-time 45 -A "$UA" "https://downloads.majestic.com/majestic_million.csv" -o top-1m.csv || true
+            [ -s top-1m.csv ] && OK=1
+          fi
+
+          if [ "$OK" != "1" ]; then
+            echo "❌ Aucune source n'a fonctionné"
+            exit 1
+          fi
+          echo "✅ Liste prête : $(wc -l < top-1m.csv) lignes"
 
       - name: Compute slice (safe, no octal)
         id: slice
