@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       start:
-        description: "Start index in Tranco (default 0)"
+        description: "Start index in list (default 0)"
         required: false
         default: "0"
       count:
-        description: "How many domains to scan (default 200)"
+        description: "How many domains (default 200)"
         required: false
         default: "200"
 
@@ -21,28 +21,48 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download Tranco top 1M
+      - name: Download domain list (with fallbacks)
         run: |
-          if [ ! -f top-1m.csv ]; then
-            curl -fsSL "https://tranco-list.eu/top-1m.csv.zip" -o tranco.zip
-            unzip -q tranco.zip
+          set -e
+          rm -f top-1m.csv *.csv tranco.zip 2>/dev/null || true
+          URLS=(
+            "https://tranco-list.eu/top-1m.csv.zip"
+            "https://s3-us-west-1.amazonaws.com/umbrella-static/top-1m.csv.zip"
+          )
+          OK=0
+          for u in "${URLS[@]}"; do
+            echo "Tentative: $u"
+            if curl -fsSL --max-time 40 "$u" -o tranco.zip; then
+              unzip -o -q tranco.zip || continue
+              CSV=$(ls -1 *.csv 2>/dev/null | head -n 1)
+              if [ -n "$CSV" ]; then
+                [ "$CSV" != "top-1m.csv" ] && mv "$CSV" top-1m.csv
+                OK=1
+                break
+              fi
+            fi
+          done
+          if [ "$OK" != "1" ]; then
+            echo "Fallback Majestic Million..."
+            curl -fsSL --max-time 40 "https://downloads.majestic.com/majestic_million.csv" -o top-1m.csv
           fi
-          test -f top-1m.csv && echo "top-1m.csv OK" || { echo "top-1m.csv manquant"; exit 1; }
+          test -f top-1m.csv && wc -l top-1m.csv
 
-      - name: Compute weekly slice (sans zéro initial)
+      - name: Compute weekly slice (safe, no octal)
         id: slice
         run: |
-          WEEK=$(date -u +%V | sed 's/^0*//')  # 08 -> 8
+          WEEK=$(date -u +%V | sed 's/^0*//')
+          WEEK=${WEEK:-1}
           START=$(( (WEEK * 200) % 1000000 ))
           COUNT=${{ github.event.inputs.count || 200 }}
-          if [ "${{ github.event.inputs.start }}" != "" ]; then
+          if [ -n "${{ github.event.inputs.start }}" ]; then
             START=${{ github.event.inputs.start }}
           fi
           echo "start=$START" >> $GITHUB_OUTPUT
           echo "count=$COUNT" >> $GITHUB_OUTPUT
-          echo "Semaine $WEEK → scan index $START (+$COUNT)"
+          echo "Week $WEEK → start $START (+$COUNT)"
 
-      - name: Run Node batch scanner
+      - name: Run batch
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           TG_BASE: "https://trustglyph-scan.pages.dev"

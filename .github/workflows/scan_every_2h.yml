@@ -17,24 +17,44 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download Tranco top 1M
+      - name: Download domain list (with fallbacks)
         run: |
-          if [ ! -f top-1m.csv ]; then
-            curl -fsSL "https://tranco-list.eu/top-1m.csv.zip" -o tranco.zip
-            unzip -q tranco.zip
+          set -e
+          rm -f top-1m.csv *.csv tranco.zip 2>/dev/null || true
+          URLS=(
+            "https://tranco-list.eu/top-1m.csv.zip"
+            "https://s3-us-west-1.amazonaws.com/umbrella-static/top-1m.csv.zip"
+          )
+          OK=0
+          for u in "${URLS[@]}"; do
+            echo "Tentative: $u"
+            if curl -fsSL --max-time 40 "$u" -o tranco.zip; then
+              unzip -o -q tranco.zip || continue
+              CSV=$(ls -1 *.csv 2>/dev/null | head -n 1)
+              if [ -n "$CSV" ]; then
+                [ "$CSV" != "top-1m.csv" ] && mv "$CSV" top-1m.csv
+                OK=1
+                break
+              fi
+            fi
+          done
+          if [ "$OK" != "1" ]; then
+            echo "Fallback Majestic Million..."
+            curl -fsSL --max-time 40 "https://downloads.majestic.com/majestic_million.csv" -o top-1m.csv
           fi
-          test -f top-1m.csv && echo "top-1m.csv OK" || { echo "top-1m.csv manquant"; exit 1; }
+          test -f top-1m.csv && wc -l top-1m.csv
 
-      - name: Compute slice (sans zéro initial -> pas d'octal)
+      - name: Compute slice (safe, no octal)
         id: slice
         run: |
-          DAY=$(date -u +%j | sed 's/^0*//')   # 001 -> 1, 008 -> 8
-          HOUR=$(date -u +%H | sed 's/^0*//')  # 08 -> 8, 09 -> 9
+          DAY=$(date -u +%j | sed 's/^0*//')
+          HOUR=$(date -u +%H | sed 's/^0*//')
+          DAY=${DAY:-1}; HOUR=${HOUR:-0}
           SLICE=$(( (DAY * 12 + HOUR / 2) * 400 ))
           COUNT=${{ github.event.inputs.count || 400 }}
           echo "start=$SLICE" >> $GITHUB_OUTPUT
           echo "count=$COUNT" >> $GITHUB_OUTPUT
-          echo "→ Slice $SLICE (+$COUNT) — day $DAY hour $HOUR"
+          echo "Slice $SLICE (+$COUNT) — day=$DAY hour=$HOUR"
 
       - name: Run batch
         env:
