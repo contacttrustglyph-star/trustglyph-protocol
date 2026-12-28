@@ -22,3 +22,9 @@ Open protocol (MIT) + free scanner for AI crawler rules, provenance manifests an
 ## Scoring (5 signals)
 Manifest 30 · DNS 20 · Robots IA 20 · HTTPS+Headers 15 · Article 50 15 = 100
 Tiers: T0 absent · T1 self-declared · T2 manifest+DNS · T3 enterprise_verified.
+
+
+## Guardrails
+- `GET /api/alerts` (auth Bearer/secret): last 100 alerts.
+- `GET /api/self-audit` (auth Bearer/secret): DB counts, self-audit score, guardrail_ok.
+- `cron.js`: adds `self_audit_degraded` alert if self-audit score < 80.
