@@ -47,6 +47,14 @@ export async function onRequestGet(context) {
       }
     }
 
+    try {
+      const selfFresh = await runScan("trustglyph-scan.pages.dev", context.env);
+      if (selfFresh && selfFresh.score < 80) {
+        await context.env.DB.prepare("INSERT INTO alerts (domain, type, message, created_at) VALUES (?,?,?,?)")
+          .bind("trustglyph-scan.pages.dev", "self_audit_degraded", JSON.stringify({ score: selfFresh.score, tier: selfFresh.tier }), new Date().toISOString()).run();
+        results.alerts.push({ domain: "trustglyph-scan.pages.dev", type: "self_audit_degraded" });
+      }
+    } catch (e) {}
     return Response.json({ ok: true, ...results });
   } catch (e) {
     return Response.json({ error: e.message }, { status: 500 });
