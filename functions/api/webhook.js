@@ -86,40 +86,38 @@ export async function onRequestPost(context) {
           )`
         ).run();
 
-        const existing = await context.env.DB.prepare("SELECT report_json FROM scans WHERE domain = ?").bind(domain).first();
-        let report = {};
-        if (existing && existing.report_json) {
-          try { report = JSON.parse(existing.report_json); } catch {}
-        }
-        report.domain = domain;
-        report.tier = "T2";
-        report.score = Math.max(Number(report.score || 0), 85);
-        report.grade = report.score >= 90 ? "A+" : report.score >= 80 ? "A" : report.score >= 65 ? "B" : report.grade || "B";
-        report.enterprise_verified = report.enterprise_verified === true;
-        report.paid = true;
-        report.updated_by_webhook_at = new Date().toISOString();
+        const existing = await context.env.DB.prepare("SELECT score, tier, manifest_present, dns_verified, article50_ready, ai_rules_json, report_json FROM scans WHERE domain = ?").bind(domain).first();
+            let report = {};
+            if (existing && existing.report_json) {
+              try { report = JSON.parse(existing.report_json); } catch {}
+            }
+            const realScore = existing ? Number(existing.score || report.score || 0) : Number(report.score || 0);
+            const realTier = existing ? (existing.tier || report.tier || "T0") : (report.tier || "T0");
+            report.domain = domain;
+            report.score = realScore;
+            report.tier = realTier;
+            report.grade = realScore >= 90 ? "A+" : realScore >= 80 ? "A" : realScore >= 65 ? "B" : realScore >= 50 ? "C" : realScore >= 30 ? "D" : "F";
+            report.enterprise_verified = report.enterprise_verified === true;
+            report.paid = true;
+            report.plan = body?.plan || body?.data?.attributes?.product?.name || null;
+            report.subscription_status = "active";
+            report.updated_by_webhook_at = new Date().toISOString();
 
-        await context.env.DB.prepare(
-          `INSERT INTO scans (domain, score, tier, manifest_present, dns_verified, article50_ready, ai_rules_json, report_json, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT(domain) DO UPDATE SET
-             score = excluded.score,
-             tier = excluded.tier,
-             report_json = excluded.report_json,
-             updated_at = excluded.updated_at`
-        ).bind(
-          domain,
-          85,
-          "T2",
-          report.manifest_present ? 1 : 0,
-          1,
-          report.article50_ready ? 1 : 0,
-          JSON.stringify(report.ai_rules || {}),
-          JSON.stringify(report),
-          new Date().toISOString()
-        ).run();
+            await context.env.DB.prepare(
+              "INSERT INTO scans (domain, score, tier, manifest_present, dns_verified, article50_ready, ai_rules_json, report_json, updated_at) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(domain) DO UPDATE SET report_json = excluded.report_json, updated_at = excluded.updated_at"
+            ).bind(
+              domain,
+              realScore,
+              realTier,
+              existing ? Number(existing.manifest_present || 0) : (report.manifest_present ? 1 : 0),
+              existing ? Number(existing.dns_verified || 0) : (report.dns_verified ? 1 : 0),
+              existing ? Number(existing.article50_ready || 0) : (report.article50_ready ? 1 : 0),
+              existing && existing.ai_rules_json ? existing.ai_rules_json : JSON.stringify(report.ai_rules || {}),
+              JSON.stringify(report),
+              new Date().toISOString()
+            ).run();
 
-        return json({ ok: true, domain, tier: "T2", score: 85, event: eventType });
+            return json({ ok: true, domain, paid: true, tier: realTier, score: realScore, dns_verified: existing ? Boolean(existing.dns_verified) : Boolean(report.dns_verified), event: eventType });
       } else {
         return json({ ok: true, domain, ignored: true, reason: "inactive_subscription", event: eventType });
       }
